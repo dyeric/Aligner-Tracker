@@ -4,8 +4,8 @@ NAME='Aligner Tracker'
 SHORT='Aligner'
 # 서버 저장에 쓰는 Supabase 주소와 공개용 키(sb_publishable_...). 비워 두면 서버 저장 기능이 화면에 나오지 않습니다.
 # 비밀 키(sb_secret_..., service_role)와 데이터베이스 비밀번호는 절대 넣지 마세요.
-SB_URL=''
-SB_KEY=''
+SB_URL='https://utvituoheatjrxdmrole.supabase.co'
+SB_KEY='sb_publishable_bgSGiA805nU2aVvTts1lQw_ceFoxw9s'
 assert not SB_KEY or SB_KEY.startswith('sb_publishable_')
 s=open('src/page.html').read().replace('{{NAME}}',NAME).replace('{{SB_URL}}',SB_URL).replace('{{SB_KEY}}',SB_KEY)
 open('preview.html','w').write(s.replace('<!--HEAD-->\n','').replace('<!--SW-->',''))

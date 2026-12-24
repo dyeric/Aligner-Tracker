@@ -175,7 +175,7 @@ const render=()=>{paint();banner();const v=S?view:'setup';for(const x of['setup'
 
 /* 서버 저장(Supabase). 기록은 늘 폰에 먼저 저장하고, 로그인했으면 서버에 복사한다.
    서버는 마지막으로 본 rev와 같을 때만 덮어쓴다. 폰과 서버가 따로 바뀌었으면 자동으로 고르지 않고 물어본다. */
-const SB='',KEY='',A='aligner.v1.auth',Y='aligner.v1.sync';
+const SB='https://utvituoheatjrxdmrole.supabase.co',KEY='sb_publishable_bgSGiA805nU2aVvTts1lQw_ceFoxw9s',A='aligner.v1.auth',Y='aligner.v1.sync';
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
 let net='',busy=false,again=false,pend=null,syncT;
 const acct=()=>SB&&KEY?ls(A):null,auth=()=>{const a=acct();return a&&!a.dead?a:null};
