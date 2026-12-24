@@ -1,0 +1,47 @@
+// 다른 앱을 쓰다 넘어온 사람이 이전 기록을 넣는 경우
+const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert');
+(async()=>{const b=await chromium.launch(),srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(q.url==='/'?fs.readFileSync('docs/index.html'):'')}).listen(8125),HR=36e5;
+const er=[],phone=async()=>{const cx=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block',timezoneId:'Asia/Seoul',locale:'ko-KR'}),p=await cx.newPage();p.on('pageerror',e=>er.push(e.message));await p.clock.install({time:new Date('2026-12-24T09:00:00+09:00')});await p.goto('http://localhost:8125/');
+p.st=()=>p.evaluate(()=>JSON.parse(localStorage['aligner.v1']));p.T=s=>p.textContent(s);p.row=n=>p.locator('.cum',{hasText:n+'번 '});return p};
+const at=s=>+new Date(s+'T00:00:00+09:00');
+
+// 1. 시작 화면: 잘못 넣으면 알려 주고, 이어서 시작하면 지난 장치까지 목록에 나온다
+const p=await phone();await p.fill('#s-n','4');await p.fill('#s-total','20');await p.click('#s-old summary');
+await p.fill('#s-w','60');await p.click('#s-go');assert.match(await p.T('#s-err'),/오늘부터 낀 장치/);
+await p.fill('#s-date','2026-12-21');await p.fill('#s-w','73');await p.click('#s-go');assert.match(await p.T('#s-err'),/모두 더해도 72시간/);
+await p.fill('#s-w','65.5');await p.fill('#s-first','2026-12-20');await p.click('#s-go');assert.match(await p.T('#s-err'),/1번을 끼기 시작한 날/);
+await p.fill('#s-first','2026-11-29');await p.screenshot({path:'shots/i1.png',fullPage:true});await p.click('#s-go');
+let s=await p.st();assert.deepEqual(s.trays.map(t=>[t.n,t.s,t.e]),[[1,at('2026-11-29'),at('2026-12-06')],[2,at('2026-12-06'),at('2026-12-14')],[3,at('2026-12-14'),at('2026-12-21')],[4,at('2026-12-21'),null]]);assert.equal(s.trays[3].w,65.5*HR);assert.equal(s.since,at('2026-12-24'));
+assert.match(await p.T('#t-d'),/4일째 · 교체까지 4일/);
+// 직접 넣은 65시간 30분 + 오늘 0시부터 9시간. 어림이 아니므로 "약"이 없다
+await p.click('[data-v=tray]');assert.match(await p.row(4).textContent(),/지금74시간 30분.*75시간 30분 남음.*3일은 직접 넣은 시간/);
+assert.match(await p.row(3).textContent(),/약 154시간하루 22시간으로 어림눌러서 고치기$/);assert.equal(await p.locator('#y-old').count(),0);
+await p.screenshot({path:'shots/i2.png',fullPage:true});
+
+// 2. 지난 장치를 눌러 날짜와 낀 시간을 고치고, 되돌리고, 지운다
+await p.row(3).click();await p.fill('#n-w','200');await p.click('#n-ok');assert.match(await p.T('#n-err'),/모두 더해도 168시간/);
+await p.fill('#n-d','2026-12-21');await p.click('#n-ok');assert.match(await p.T('#n-err'),/다음 장치로 바꾼 날보다/);
+await p.fill('#n-d','2026-12-06');await p.click('#n-ok');assert.match(await p.T('#n-err'),/이전 장치를/);
+await p.fill('#n-d','2026-12-13');await p.fill('#n-w','148.5');await p.screenshot({path:'shots/i3.png'});await p.click('#n-ok');
+s=await p.st();assert.equal(s.trays[1].e,at('2026-12-13'));assert.match(await p.row(3).textContent(),/12월 13일 – 12월 21일148시간 30분하루 평균 18시간 33분1시간 30분 부족$/);
+await p.row(3).click();assert.equal(await p.inputValue('#n-w'),'148.5');await p.fill('#n-w','');await p.click('#n-ok');assert.match(await p.row(3).textContent(),/약 176시간/);await p.click('#toast button');assert.deepEqual(await p.st(),s);
+await p.row(2).click();await p.click('#n-del');assert.deepEqual((await p.st()).trays.map(t=>t.n),[3,4]);
+// 3. 지운 장치를 장치 화면에서 다시 넣는다
+assert.match(await p.T('#y-old'),/1–2번 이전 장치 넣기/);await p.click('#y-old');assert.equal(await p.inputValue('#o-d'),'2026-11-29');await p.fill('#o-n','2');assert.equal(await p.inputValue('#o-d'),'2026-12-06');await p.screenshot({path:'shots/i4.png'});
+await p.fill('#o-n','3');await p.click('#o-ok');assert.match(await p.T('#o-err'),/1번에서 2번/);await p.fill('#o-n','1');await p.click('#o-ok');
+s=await p.st();assert.deepEqual(s.trays.map(t=>t.n),[1,2,3,4]);assert.equal(s.trays[1].e,s.trays[2].s);
+// 4. 지금 장치: 어제까지 낀 시간을 고친다. 시작일을 오늘로 바꾸면 칸이 사라지고 값도 지운다
+await p.click('#y-edit');assert.match(await p.T('#n-wl'),/12월 23일까지 낀 시간/);assert.equal(await p.inputValue('#n-w'),'65.5');await p.fill('#n-w','60');await p.click('#n-ok');assert.equal((await p.st()).trays[3].w,60*HR);
+await p.click('#y-edit');await p.fill('#n-d','2026-12-24');assert(await p.isHidden('#n-wl'));await p.click('#n-ok');assert(!('w'in(await p.st()).trays[3]));await p.click('#toast button');
+// 5. 이후 기록은 평소처럼 더해지고, 새 장치로 바꾸고 다시 열어도 남는다
+await p.click('[data-v=today]');await p.click('#go');await p.clock.runFor(30*6e4);await p.click('#go');await p.click('[data-v=tray]');assert.match(await p.row(4).textContent(),/지금69시간/);
+await p.click('#y-swap');s=await p.st();await p.reload();await p.click('[data-v=tray]');assert.deepEqual(await p.st(),s);assert.match(await p.row(4).textContent(),/69시간.*부족/);
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+
+// 6. 백업: 예전 형식은 그대로 열리고, 잘못된 낀 시간은 막는다
+const q=await phone(),old={v:1,goal:22,cycle:7,total:null,mode:'dark',since:at('2026-12-23'),outs:[],trays:[{n:7,set:1,s:at('2026-12-19'),e:null,x:0}]},put=async o=>{await q.click('#s-restore');await q.fill('#r-x',JSON.stringify(o));await q.click('#r-ok')};
+await put({...old,trays:[{...old.trays[0],w:'<b>'}]});assert.match(await q.T('#r-err'),/백업 내용이 아니에요/);await q.click('dialog [data-x]');await put(old);assert.deepEqual(await q.st(),old);
+await q.click('[data-v=tray]');await q.click('#y-old');await q.click('#o-ok');assert.equal((await q.st()).trays.length,7);assert.equal((await q.st()).trays[0].s,at('2026-11-07'));
+// 7. 아무것도 넣지 않으면 지금처럼 시작한다
+const z=await phone();await z.fill('#s-n','2');await z.click('#s-go');assert.deepEqual((await z.st()).trays,[{n:2,set:1,s:at('2026-12-24'),e:null,x:0}]);
+assert.deepEqual(er,[]);console.log('ok');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});
