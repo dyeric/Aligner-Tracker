@@ -3,18 +3,22 @@ const {chromium,devices}=require('playwright'),fs=require('fs'),assert=require('
 const APP='http://localhost:8124',SB='https://test.supabase.co',UID='11111111-1111-1111-1111-111111111111';
 (async()=>{const b=await chromium.launch(),er=[];fs.mkdirSync('shots',{recursive:true});
 const html=fs.readFileSync('docs/index.html','utf8').replace(/const SB='[^']*',KEY='[^']*'/,`const SB='${SB}',KEY='sb_publishable_test'`);assert(html.includes(SB));
-const srv={row:null,old:[],mode:'ok',n:0,at:new Set,rt:new Set};
+const users={'me@example.com':['pw',UID]},ids={};
+const srv={rows:{},get row(){return this.rows[UID]||null},set row(v){this.rows[UID]=v},old:[],mode:'ok',n:0,at:new Set,rt:new Set};
 const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().reverse().map(k=>[k,sort(v[k])])):v;// jsonb처럼 키 순서가 바뀐다
 const serve=async r=>{const q=r.request(),u=new URL(q.url()),m=q.method(),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},out=(s,j)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:JSON.stringify(j)});
 if(m==='OPTIONS')return r.fulfill({status:204,headers:H});if(srv.mode==='off')return r.abort();if(srv.mode==='500')return out(503,{});
 const body=q.postData()?JSON.parse(q.postData()):null;
 if(u.pathname==='/auth/v1/logout')return r.fulfill({status:204,headers:H});
-if(u.pathname==='/auth/v1/token'){const ok=u.searchParams.get('grant_type')==='password'?body.password==='pw':srv.rt.delete(body.refresh_token);if(!ok)return out(400,{error_code:body.password?'invalid_credentials':'refresh_token_not_found'});srv.n++;srv.at.add('Bearer a'+srv.n);srv.rt.add('r'+srv.n);return out(200,{access_token:'a'+srv.n,refresh_token:'r'+srv.n,expires_in:3600,user:{id:UID}})}
+const give=id=>{srv.n++;ids['r'+srv.n]=ids['Bearer a'+srv.n]=id;srv.at.add('Bearer a'+srv.n);srv.rt.add('r'+srv.n);return out(200,{access_token:'a'+srv.n,refresh_token:'r'+srv.n,expires_in:3600,user:{id}})};
+if(u.pathname==='/auth/v1/user'){const id=ids[q.headers().authorization],k=Object.values(users).find(x=>x[1]===id);assert.equal(m,'PUT');assert.equal(body.current_password,k[0]);if(body.password===k[0])return out(422,{error_code:'same_password'});k[0]=body.password;return out(200,{id})}
+if(u.pathname==='/auth/v1/token'){let id=null;if(body.password){const k=users[body.email];id=k&&k[0]===body.password?k[1]:null}else if(srv.rt.delete(body.refresh_token))id=ids[body.refresh_token];const ok=id;if(!ok)return out(400,{error_code:body.password?'invalid_credentials':'refresh_token_not_found'});return give(id)}
 assert.equal(u.pathname,'/rest/v1/aligner_records');if(!srv.at.has(q.headers().authorization))return out(401,{});
 const rev=u.searchParams.get('rev'),reply=(s,j)=>srv.mode==='lost'?r.abort():out(s,j);
-if(m==='GET')return out(200,srv.row?[srv.row]:[]);
-if(m==='POST'){if(srv.row)return out(409,{});srv.row={rev:1,data:sort(body.data)};return reply(201,[srv.row])}
-assert.equal(m,'PATCH');assert(rev);if(!srv.row||rev!=='eq.'+srv.row.rev)return out(200,[]);srv.old.push(srv.row);srv.row={rev:srv.row.rev+1,data:sort(body.data)};return reply(200,[srv.row])};
+const me=ids[q.headers().authorization],row=srv.rows[me];if(m!=='POST')assert.equal(u.searchParams.get('user_id'),'eq.'+me);
+if(m==='GET')return out(200,row?[row]:[]);
+if(m==='POST'){if(row)return out(409,{});return reply(201,[srv.rows[me]={rev:1,data:sort(body.data)}])}
+assert.equal(m,'PATCH');assert(rev);if(!row||rev!=='eq.'+row.rev)return out(200,[]);srv.old.push(row);return reply(200,[srv.rows[me]={rev:row.rev+1,data:sort(body.data)}])};
 const same=(a,b)=>{try{assert.deepEqual(a,b);return true}catch(e){return false}},wait=ms=>new Promise(r=>setTimeout(r,ms));
 const phone=async()=>{const cx=await b.newContext({...devices['iPhone 13'],timezoneId:'Asia/Seoul',locale:'ko-KR',serviceWorkers:'block'});
 await cx.route(APP+'/**',r=>new URL(r.request().url()).pathname==='/'?r.fulfill({contentType:'text/html',body:html}):r.fulfill({status:204,body:''}));await cx.route(SB+'/**',serve);
@@ -57,4 +61,17 @@ const z=await phone();await z.start(3);const zs=await z.st(),r0=srv.row;await z.
 srv.row=null;await z.reload();await z.synced();assert.deepEqual(await z.st(),zs);srv.row={rev:99,data:{v:2}};await z.reload();await z.clock.runFor(2e3);await wait(200);assert.deepEqual(await z.st(),zs);assert.deepEqual(srv.row.data,{v:2});
 // 12. 로그아웃해도 폰 기록은 남는다
 await z.click('#t-set');await z.click('#g-c2');assert.equal(await z.evaluate(()=>localStorage['aligner.v1.auth']??null),null);assert.deepEqual(await z.st(),zs);await z.reload();assert.match(await z.textContent('#t-n'),/3번/);
+// 13. 운영자가 만들어 준 계정으로 로그인하면 자기 기록만 저장되고, 비밀번호를 바꿀 수 있다
+{const w=await phone(),mail='friend@example.com',ID='friend',mineRow=srv.row={rev:7,data:zs};users[mail]=['temp-pass',ID];users['new@example.com']=['temp-pass','new'];
+const enter=async(e,a)=>{await w.fill('#k-e',e);await w.fill('#k-p',a);await w.click('#k-ok')},says=t=>w.until(async()=>(await w.textContent('#k-err')).includes(t));
+await w.start(2);await w.click('#t-set');await w.click('#g-c2');await enter(mail,'temp-pass');await w.until(async()=>await w.sent()&&!!srv.rows[ID]);assert.deepEqual(srv.rows[ID].data,await w.st());assert.equal(srv.row,mineRow);
+const change=async(a,n,m)=>{await w.fill('#k-p',a);await w.fill('#k-n',n);await w.fill('#k-n2',m);await w.click('#k-ok')};
+await w.click('#t-set');await w.locator('#g-pw').scrollIntoViewIfNeeded();await w.screenshot({path:'shots/k8.png'});await w.click('#g-pw');await w.screenshot({path:'shots/k6.png'});
+await change('temp-pass','my-own-pass','my-own-pasS');await says('서로 달라요');await change('wrong','my-own-pass','my-own-pass');await says('지금 비밀번호가 맞지');await change('temp-pass','temp-pass','temp-pass');await says('다른 비밀번호');
+await change('temp-pass','my-own-pass','my-own-pass');await w.until(()=>w.isHidden('dialog'));assert.equal(users[mail][0],'my-own-pass');await w.click('#go');await w.until(()=>w.sent());await w.clock.runFor(60e3);await w.click('#go');
+// 14. 로그인은 껐다 켜도, 두 달 뒤에 열어도 이어진다
+await w.clock.fastForward(60*864e5);await w.reload();await w.click('#go');await w.until(()=>w.sent());assert.equal(srv.rows[ID].data.outs.length,2);assert(await w.isHidden('#cloud'));
+// 15. 한 폰에서 다른 계정으로 바꾸면 앞사람 기록을 그냥 올리지 않는다
+const first=srv.rows[ID];await w.click('#t-set');await w.click('#g-c2');await w.click('#t-set');await w.click('#g-c2');await enter('new@example.com','temp-pass');await w.until(()=>w.isVisible('#h-n'));assert.equal(srv.rows.new,undefined);await w.screenshot({path:'shots/k7.png'});
+await w.click('#h-n');assert(await w.isVisible('#v-setup'));await w.start(1);await w.until(async()=>await w.sent()&&!!srv.rows.new);assert.equal(srv.rows.new.data.trays[0].n,1);assert.equal(srv.rows[ID],first)}
 assert.deepEqual(er,[]);console.log('ok');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -66,7 +66,7 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <p class="err" id="s-err" role="alert"></p>
   <button class="pri" id="s-go" style="width:100%;min-height:56px">시작하기</button>
   <button class="txt" id="s-restore" style="width:100%">백업해 둔 기록 불러오기</button>
-  <button class="txt" id="s-cloud" style="width:100%" hidden>서버에 저장한 기록 불러오기</button>
+  <button class="txt" id="s-cloud" style="width:100%" hidden>로그인하고 기록 불러오기</button>
 </section>
 <section id="v-today" hidden>
   <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
@@ -193,7 +193,7 @@ const adopt=(uid,row,undoable)=>{hist=undoable?[...hist,JSON.stringify(S)].slice
 const step=async()=>{for(let i=0;i<6;i++){const a=auth();if(!a)return;const{uid}=a,m=meta(a),x=cur(),dirty=x&&x!==m.sent,me='&user_id=eq.'+uid;
 if(m.rev&&dirty&&!m.tried){ls(Y,{...m,tried:x});const r=await rest(uid,me+'&rev=eq.'+m.rev,'PATCH',{data:JSON.parse(x)});if(r?.length){done(uid,r[0].rev,x);if(cur()===x)return;continue}}
 const row=(await rest(uid,me,'GET'))?.[0];
-if(!row){if(!x){net='empty';return}ls(Y,{...m,tried:x});const r=await rest(uid,'','POST',{data:JSON.parse(x)});if(r?.length)done(uid,r[0].rev,x);continue}
+if(!row){if(!x){net='empty';return}const was=ls(Y);if(was&&was.uid!==uid){pend={uid,row,late:was.sent!==x};net='ask';return}ls(Y,{...m,tried:x});const r=await rest(uid,'','POST',{data:JSON.parse(x)});if(r?.length)done(uid,r[0].rev,x);continue}
 if(!valid(row.data))throw'bad';
 if(cur()!==x)continue;
 if(row.rev===m.rev){if(!dirty){done(uid,m.rev,x);return}ls(Y,{...m,tried:null});continue}
@@ -203,18 +203,29 @@ if(!x||(m.rev&&!dirty)){if(dlg.open){net='wait';return}adopt(uid,row);return}
 if(m.tried&&c===canon(JSON.parse(m.tried))){done(uid,row.rev,m.tried);continue}
 pend={uid,row};net='ask';return}};
 const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}};
-const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?['폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
+const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?[pend&&!pend.row?'이 폰의 기록을 이 계정으로 가져올지 골라 주세요.':'폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
 b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();const g=$('g-net');if(g)g.textContent=state()};
-const state=()=>{const a=acct();if(!a)return'';const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'폰과 서버의 기록이 달라서 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장돼 있어요. '+w};
-const login=()=>{show(`<h2>서버에 저장</h2><p class="mut">로그인하면 폰에 저장한 기록을 서버에도 복사해요. 폰을 바꿔도 이어서 쓸 수 있어요.</p><form id="k-f"><label>이메일<input id="k-e" type="email" autocomplete="username" autocapitalize="off" required></label><label>비밀번호<input id="k-p" type="password" autocomplete="current-password" required></label><p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" data-x>닫기</button><button class="pri" id="k-ok">로그인</button></div></form>`);$('k-e').value=acct()?.email||'';
-$('k-f').onsubmit=async e=>{e.preventDefault();const email=$('k-e').value.trim(),b=$('k-ok'),err=t=>{if($('k-err')){$('k-err').textContent=t;b.disabled=false}};b.disabled=true;$('k-err').textContent='';let r;try{r=await http('/auth/v1/token?grant_type=password','POST',{email,password:$('k-p').value})}catch(e){return err('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.')}
-if(r.s!==200||!r.j?.access_token)return err(r.j?.error_code==='invalid_credentials'?'이메일이나 비밀번호가 맞지 않아요.':r.s===429?'잠시 뒤에 다시 시도해 주세요.':'로그인하지 못했어요. ('+(r.j?.error_code||r.s)+')');
-if(!b.isConnected)return;keep(r.j,email);dlg.close();await sync();
-if(net==='ask')choose();else toast(net==='ok'?'서버에 저장했어요':net==='empty'?'아직 서버에 저장한 기록이 없어요':'로그인했어요. 서버에는 잠시 뒤 다시 저장해요',1)}};
-const choose=()=>{if(!pend||dlg.open)return;const{uid,row}=pend,say=o=>{const t=o.trays[o.trays.length-1],l=Math.max(t.s,...o.outs.map(x=>x.e??x.s));return`${t.n}번 장치 · 뺀 기록 ${o.outs.length}개<br>마지막 기록 ${md(l)} ${hm(l)}`};
+const state=()=>{const a=acct();if(!a)return'';const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장돼 있어요. '+w};
+/* 가입 화면은 없다. 계정은 운영자가 Supabase에서 만들어 주고, 받은 사람이 여기서 비밀번호를 바꾼다 */
+const pw=(id,label,use)=>`<label>${label}<input id="${id}" type="password" autocomplete="${use}-password" ${use==='new'?'minlength="8"':''} required></label>`;
+const form=(title,note,fields,ok,send)=>{show(`<h2>${title}</h2><p class="mut">${note}</p><form id="k-f">${fields}<p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" data-x>닫기</button><button class="pri" id="k-ok">${ok}</button></div></form>`);
+$('k-f').onsubmit=async e=>{e.preventDefault();const b=$('k-ok');b.disabled=true;$('k-err').textContent='';let er;try{er=await send(()=>b.isConnected)}catch(e){er='서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'}if(er&&b.isConnected){$('k-err').textContent=er;b.disabled=false}}};
+const why=(r,t)=>r.s===429?'잠시 뒤에 다시 시도해 주세요.':t+' ('+(r.j?.error_code||r.s)+')';
+const signIn=(email,password)=>http('/auth/v1/token?grant_type=password','POST',{email,password});
+const login=()=>{form('로그인','로그인하면 폰에 저장한 기록을 서버에도 복사해요. 다른 사용자는 볼 수 없지만, 서버를 관리하는 앱 운영자는 볼 수 있어요.','<label>이메일<input id="k-e" type="email" autocomplete="username" autocapitalize="off" required></label>'+pw('k-p','비밀번호','current'),'로그인',async live=>{const email=$('k-e').value.trim(),r=await signIn(email,$('k-p').value);
+if(r.s!==200||!r.j?.access_token)return r.j?.error_code==='invalid_credentials'?'이메일이나 비밀번호가 맞지 않아요.':why(r,'로그인하지 못했어요.');
+if(!live())return;keep(r.j,email);dlg.close();await sync();
+if(net==='ask')choose();else toast(net==='ok'?'서버에 저장했어요':net==='empty'?'로그인했어요. 아직 서버에 저장한 기록이 없어요':'로그인했어요. 서버에는 잠시 뒤 다시 저장해요',1)});$('k-e').value=acct()?.email||''};
+const repass=()=>{const a=auth();if(!a)return;form('비밀번호 바꾸기','비밀번호를 잊으면 앱에서 다시 찾을 수 없어요. 비밀번호 앱에 저장해 두세요.',`<input type="email" autocomplete="username" value="" id="k-u" hidden>`+pw('k-p','지금 비밀번호','current')+pw('k-n','새 비밀번호 (8자 이상)','new')+pw('k-n2','새 비밀번호 한 번 더','new'),'바꾸기',async live=>{const old=$('k-p').value,password=$('k-n').value;if(password!==$('k-n2').value)return'새 비밀번호가 서로 달라요.';
+const r=await signIn(a.email,old);if(r.s!==200||!r.j?.access_token)return r.j?.error_code==='invalid_credentials'?'지금 비밀번호가 맞지 않아요.':why(r,'바꾸지 못했어요.');
+if(auth()?.uid!==a.uid)return;keep(r.j,a.email);const u=await http('/auth/v1/user','PUT',{password,current_password:old},r.j.access_token),c=u.j?.error_code;
+if(u.s!==200)return c==='same_password'?'지금과 다른 비밀번호로 정해 주세요.':c==='weak_password'?'더 어려운 비밀번호로 정해 주세요.':why(u,'바꾸지 못했어요.');if(live())dlg.close();toast('비밀번호를 바꿨어요',1)});$('k-u').value=a.email};
+const choose=()=>{if(!pend||dlg.open)return;const{uid,row,late}=pend,say=o=>{const t=o.trays[o.trays.length-1],l=Math.max(t.s,...o.outs.map(x=>x.e??x.s));return`${t.n}번 장치 · 뺀 기록 ${o.outs.length}개<br>마지막 기록 ${md(l)} ${hm(l)}`};
+const pick=f=>()=>{dlg.close();if(auth()?.uid!==uid)return;pend=null;net='';f()},mine=()=>{ls(Y,{...meta({uid}),rev:row?.rev||0,sent:null,tried:null});sync().then(()=>net==='ok'&&toast('이 폰의 기록을 서버에 저장했어요',1))};
+/* 다른 계정으로 저장하던 폰에서 기록이 없는 계정으로 로그인한 경우 */
+if(!row){show(`<h2>이 폰의 기록을 가져올까요?</h2><p class="mut">이 폰에는 다른 계정으로 저장하던 기록이 있어요. 내 기록이 아니라면 새로 시작해 주세요.${late?' 그 계정에 아직 저장하지 못한 내용이 있어서, 새로 시작하면 그만큼은 없어져요.':''}</p><button class="li num" id="h-l"><span><b>이 계정으로 가져오기</b><br><span class="mut">${say(S)}</span></span><span>쓰기</span></button><button class="li" id="h-n"><b>새로 시작하기</b><span>쓰기</span></button><div class="act"><button data-x style="flex:1">나중에 고르기</button></div>`);$('h-l').onclick=pick(mine);$('h-n').onclick=pick(()=>{ls(Y,{...meta({uid}),rev:0,sent:null,tried:null});S=null;hist=[];save();render();scrollTo(0,0)});return}
 show(`<h2>어느 기록을 쓸까요?</h2><p class="mut">폰과 서버에 서로 다른 기록이 있어요. 고르지 않은 쪽도 바로 없어지지 않아요.</p><button class="li num" id="h-l"><span><b>이 폰의 기록</b><br><span class="mut">${say(S)}</span></span><span>쓰기</span></button><button class="li num" id="h-s"><span><b>서버의 기록</b><br><span class="mut">${say(row.data)}</span></span><span>쓰기</span></button><div class="act"><button data-x style="flex:1">나중에 고르기</button></div>`);
-const pick=f=>()=>{dlg.close();if(auth()?.uid!==uid)return;pend=null;net='';f()};
-$('h-l').onclick=pick(()=>{ls(Y,{...meta({uid}),rev:row.rev,sent:null,tried:null});sync().then(()=>net==='ok'&&toast('이 폰의 기록을 서버에 저장했어요',1))});
+$('h-l').onclick=pick(mine);
 $('h-s').onclick=pick(()=>{adopt(uid,row,1);toast('서버의 기록을 불러왔어요')})};
 const logout=()=>{const a=auth();ls(A,null);net='';pend=null;if(a)http('/auth/v1/logout?scope=local','POST',null,a.at).catch(()=>{});dlg.close();render();toast('로그아웃했어요. 폰의 기록은 그대로 있어요',1)};
 
@@ -245,9 +256,9 @@ const bg=c=>put(c===BASE.dark.bg?{mode:'dark',bg:null}:c===BASE.light.bg?{mode:'
 dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>bg(b.dataset.bg));dlg.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>put({pt:b.dataset.pt}));
 $('c-bg').oninput=e=>bg(e.target.value);$('c-pt').oninput=e=>put({pt:e.target.value});$('c-0').onclick=()=>put({mode:'dark',bg:null,pt:null});mark()};
 const settings=()=>{show(`<h2>설정</h2><label>하루 착용 목표 (시간)<input id="g-g" type="number" inputmode="decimal" step="0.5" value="${S.goal}"></label><label>교체 주기 (일)<input id="g-c" type="number" inputmode="numeric" value="${S.cycle}"></label><label>전체 장치 개수<input id="g-t" type="number" inputmode="numeric" value="${S.total??''}"></label><p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>
-<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div>${SB&&KEY?`<div class="row" style="margin-top:12px"><span class="mut" id="g-net">${auth()?'':'로그인하면 서버에도 저장해요.'}</span><button id="g-c2" style="flex:none">${auth()?'로그아웃':'로그인'}</button></div>`:''}<p class="mut" id="g-msg">${auth()?'':'기록은 이 폰에만 저장돼요. '}백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
+<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div>${SB&&KEY?`<div class="row" style="margin-top:12px"><span class="mut" id="g-net">${auth()?'':'로그인하면 서버에도 저장해요.'}</span><button id="g-c2" style="flex:none">${auth()?'로그아웃':'로그인'}</button></div>${auth()?'<button class="txt" id="g-pw" style="background:none">비밀번호 바꾸기</button>':''}`:''}<p class="mut" id="g-msg">${auth()?'':'기록은 이 폰에만 저장돼요. '}백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
-$('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=auth()?logout:login;if(acct())$('g-net').textContent=state()}
+$('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=auth()?logout:login;if($('g-pw'))$('g-pw').onclick=repass;if(acct())$('g-net').textContent=state()}
 $('g-b').onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
 $('g-r').onclick=restore};
 const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요.</p><textarea id="r-x" rows="5" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);
