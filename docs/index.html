@@ -52,6 +52,7 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}dialog .sw button{padding:0;border:1px solid var(--mut);background:var(--c)}.sw button[aria-pressed=true],.pick.on input{outline:3px solid var(--ink);outline-offset:2px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0}.pick input{width:64px;min-height:44px;margin:0;padding:4px;flex:none;cursor:pointer}.pick input::-webkit-color-swatch-wrapper{padding:0}.pick input::-webkit-color-swatch{border:0;border-radius:8px}
 #toast{position:fixed;inset:auto 14px calc(env(safe-area-inset-bottom) + 74px);max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;z-index:3}#toast button{background:none;color:inherit;font-weight:700;text-decoration:underline}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;margin:0;padding:11px 0;border-bottom:1px solid var(--line)}.set>span:first-child{flex:1}.set .mut{display:block;overflow-wrap:anywhere;white-space:pre-line}.set input,.set>button{width:96px;flex:none;margin:0}.set input{text-align:center}.set>button{padding:8px 4px}.set .two{display:flex;gap:8px;flex:none}.set .two button{padding:8px 13px}
 @media(prefers-reduced-motion:no-preference){#shell,.t{transition:opacity .35s,fill .35s}}
 </style></head><body>
 <main>
@@ -220,11 +221,11 @@ if(m.tried&&c===canon(JSON.parse(m.tried))){done(uid,row.rev,m.tried);continue}
 pend={uid,row};net='ask';return}};
 const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}};
 const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?[pend&&!pend.row?'이 폰의 기록을 이 계정으로 가져올지 골라 주세요.':'폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
-b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();const g=$('g-net');if(g)g.textContent=state();
+b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();$('s-restore').hidden=!!auth();const g=$('g-net');if(g)g.textContent=state();
 /* 오늘 화면의 작은 표시: 폰에만 있는지, 서버에도 있는지 */
 const c=$('t-c'),ok=!!a&&!a.dead&&!unsent()&&!['ask','bad','login'].includes(net);c.hidden=!(SB&&KEY);c.className=ok?'txt on':'txt';c.children[1].textContent=!a?'이 폰에만 저장 중':ok?'서버에도 저장됨':a.dead||['ask','bad','login'].includes(net)?'서버 저장 멈춤':net==='off'?'인터넷이 되면 서버에 저장':'서버에 저장하는 중'};
-const state=()=>{const a=acct();return a?a.email+' 계정. '+saved(a):''};
-const saved=a=>{const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장돼 있어요. '+w};
+const state=()=>{const a=acct();return a?a.email+'\n'+saved(a):''};
+const saved=a=>{const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장됨'+(at?' · '+md(at)+' '+hm(at):'')};
 /* 가입 화면은 없다. 계정은 운영자가 Supabase에서 만들어 주고, 받은 사람이 여기서 비밀번호를 바꾼다 */
 const pw=(id,label,use)=>`<label>${label}<input id="${id}" type="password" autocomplete="${use}-password" ${use==='new'?'minlength="8"':''} required></label>`;
 const form=(title,note,fields,ok,send)=>{show(`<h2>${title}</h2><p class="mut">${note}</p><form id="k-f">${fields}<p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" data-x>닫기</button><button class="pri" id="k-ok">${ok}</button></div></form>`);
@@ -279,14 +280,43 @@ const put=o=>{const set=x=>{if(x){Object.assign(x,o);for(const k of['bg','pt'])x
 const bg=c=>put(c===BASE.dark.bg?{mode:'dark',bg:null}:c===BASE.light.bg?{mode:'light',bg:null}:{mode:best(c)==='#ffffff'?'dark':'light',bg:c});
 dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>bg(b.dataset.bg));dlg.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>put({pt:b.dataset.pt}));
 $('c-bg').oninput=e=>bg(e.target.value);$('c-pt').oninput=e=>put({pt:e.target.value});$('c-0').onclick=()=>put({mode:'dark',bg:null,pt:null});mark()};
-const settings=()=>{show(`<h2>설정</h2><label>하루 착용 목표 (시간)<input id="g-g" type="number" inputmode="decimal" step="0.5" value="${S.goal}"></label><label>교체 주기 (일)<input id="g-c" type="number" inputmode="numeric" value="${S.cycle}"></label><label>전체 장치 개수<input id="g-t" type="number" inputmode="numeric" value="${S.total??''}"></label><p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>
-<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div>${SB&&KEY?`<div class="row" style="margin-top:12px"><span class="mut" id="g-net" style="overflow-wrap:anywhere">${auth()?'':'로그인하면 서버에도 저장해요.'}</span><button id="g-c2" style="flex:none">${auth()?'로그아웃':'로그인'}</button></div>${auth()?'<button class="txt" id="g-pw" style="background:none">비밀번호 바꾸기</button>':''}`:''}<p class="mut" id="g-msg">${auth()?'':'기록은 이 폰에만 저장돼요. 백업을 복사해 메모장에 가끔 붙여 두세요.'}</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
+/* 백업은 사람이 읽고 고칠 수 있는 글이다. 시각은 분까지 적고, 같은 분에 다른 시각이 또 있을 때만 순서가 바뀌지 않게 초까지 적는다. 예전 백업(JSON)도 그대로 불러온다 */
+const clock=T=>{const N={},k=t=>Math.floor(t/MIN);new Set(T).forEach(t=>N[k(t)]=(N[k(t)]||0)+1);return t=>{const c=new Date(t).getSeconds();return hm(t)+(N[k(t)]>1&&c?':'+p2(c):'')}},dayName=t=>ymd(t)+' ('+W[new Date(t).getDay()]+')';
+const toText=o=>{const n=Date.now(),outs=o.outs.filter(x=>x.e===null||Math.floor(x.e/1e3)>Math.floor(x.s/1e3)),c=clock(outs.flatMap(x=>[x.s,x.e]).filter(Boolean)),ct=clock(o.trays.map(t=>t.s)),full=t=>ymd(t)+(t===d0(t)?'':' '+ct(t)),L=[document.title+' 백업',dayName(n)+' '+hm(n)+'에 복사','','[설정]','하루 착용 목표: '+o.goal+'시간','교체 주기: '+o.cycle+'일','전체 장치: '+(o.total?o.total+'개':'모름'),'기록 시작일: '+ymd(o.since),'화면: '+(o.mode==='light'?'밝은 색':'어두운 색')];
+if(hex(o.bg))L.push('배경 색: '+o.bg);if(hex(o.pt))L.push('포인트 색: '+o.pt);
+L.push('','[장치]');for(const t of o.trays)L.push((t.set>1?'추가 '+(t.set-1)+'차 ':'')+t.n+'번: '+full(t.s)+' ~ '+(t.e===null?'지금':full(t.e))+(t.x?', 교체일 '+Math.abs(t.x)+'일 '+(t.x>0?'늦춤':'당김'):'')+(t.w===undefined?'':', 기록 시작 전에 낀 시간 '+ +(t.w/HR).toFixed(4)+'시간'));
+L.push('','[뺀 기록]');const D=new Map;for(let a=o.since;a<=n;a=add(a,1))D.set(a,[]);for(const x of outs){const a=d0(x.s);D.has(a)||D.set(a,[]);D.get(a).push(x)}
+for(const[a,X]of[...D].sort((x,y)=>x[0]-y[0])){L.push(dayName(a)+(X.length?'':' 뺀 기록 없음'));for(const x of X){const k=x.e===null?0:diff(x.s,x.e);L.push('  '+c(x.s)+' ~ '+(x.e===null?'아직 빼고 있음':(k===1?'다음 날 ':k?ymd(x.e)+' ':'')+c(x.e)+' ('+dur(x.e-x.s)+')'))}}
+return L.join('\n')};
+/* 글을 기록으로 바꾼다. 못 읽으면 어느 줄이 문제인지 문자열로 돌려준다 */
+const fromText=src=>{const o={v:1,goal:NaN,cycle:NaN,total:null,mode:'dark',since:NaN,outs:[],trays:[]},n=Date.now(),DT='(\\d{4}-\\d\\d?-\\d\\d?)(?: +(\\d\\d?:\\d\\d(?::\\d\\d)?))?',TM='(\\d\\d?:\\d\\d(?::\\d\\d)?)',SP='\\s*[~∼〜\\-–—]\\s*';
+const at=(d,t)=>{const[y,m,k]=d.split('-').map(Number),[h,i,c]=(t||'0:0').split(':').map(Number),x=new Date(y,m-1,k,h,i,c||0);return x.getMonth()===m-1&&x.getDate()===k&&h<24&&i<60&&!(c>59)?+x:NaN};
+const tr=RegExp('^(?:추가 *(\\d+)차 *)?(\\d+)번 *: *'+DT+SP+'(?:'+DT+'|지금)(.*)$'),dy=/^(\d{4}-\d\d?-\d\d?)(?: *\([^)]*\))?(?: *뺀 기록 없음)?$/,ot=RegExp('^'+TM+SP+'(?:(아직 빼고 있음)|(?:(다음 날) +|(\\d{4}-\\d\\d?-\\d\\d?) +)?'+TM+')(?: *\\([^)]*\\))?$');
+let sec='',d='',lines=src.split(/\r?\n/);
+for(let i=0;i<lines.length;i++){const l=lines[i].replace(/[\s\u200b]+/g,' ').trim(),bad=w=>(i+1)+'번째 줄'+(w||'을 읽지 못했어요')+': '+l;let m;if(!l)continue;
+if(m=l.match(/^\[(설정|장치|뺀 기록)\]$/)){sec=m[1];continue}if(!sec)continue;
+if(sec==='설정'){const k=l.indexOf(':'),a=l.slice(0,k).trim(),v=l.slice(k+1).trim(),q=parseFloat(v);
+if(a==='하루 착용 목표'&&q>=1&&q<=23.5)o.goal=q;else if(a==='교체 주기'&&Number.isInteger(q)&&q>0)o.cycle=q;else if(a==='전체 장치'&&(v==='모름'||Number.isInteger(q)&&q>0))o.total=v==='모름'?null:q;else if(a==='기록 시작일'&&at(v)<=n)o.since=at(v);else if(a==='화면'&&/^(밝은|어두운) 색$/.test(v))o.mode=v[0]==='밝'?'light':'dark';else if(a==='배경 색'&&hex(v))o.bg=hex(v);else if(a==='포인트 색'&&hex(v))o.pt=hex(v);else return bad()}
+else if(sec==='장치'){if(!(m=l.match(tr)))return bad();const t={n:+m[2],set:m[1]?+m[1]+1:1,s:at(m[3],m[4]),e:m[5]?at(m[5],m[6]):null,x:0},p=o.trays[o.trays.length-1];let z=m[7];
+z=z.replace(/, *교체일 (\d+)일 (늦춤|당김)/,(_,a,b)=>{t.x=b==='늦춤'?+a:-a;return''}).replace(/, *기록 시작 전에 낀 시간 (\d+(?:\.\d+)?)시간/,(_,a)=>{t.w=Math.round(a*HR);return''});
+if(z.trim()||!t.n||Number.isNaN(t.s)||Number.isNaN(t.e))return bad();if(t.s>n||(t.e!==null&&(t.e<=t.s||t.e>n)))return bad('의 날짜를 확인해 주세요');if(p&&(p.e===null||p.e>t.s))return bad('이 앞 장치와 날짜가 겹쳐요');o.trays.push(t)}
+else if(m=l.match(dy)){d=m[1];if(!(at(d)<=n))return bad('의 날짜를 확인해 주세요')}
+else{if(!d||!(m=l.match(ot)))return bad();const s=at(d,m[1]),e=m[2]?null:m[3]?at(ymd(add(at(d),1)),m[5]):at(m[4]||d,m[5]);if(Number.isNaN(s)||Number.isNaN(e))return bad();if(s>n||(e!==null&&(e<=s||e>n+MIN)))return bad('의 시각을 확인해 주세요');o.outs.push({s,e,l:bad('이 다른 기록과 겹쳐요')})}}
+if(!sec)return'백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';
+if(![o.goal,o.cycle,o.since].every(Number.isFinite)||!o.trays.length)return'빠진 내용이 있어요. 전체를 복사했는지 확인해 주세요.';
+if(o.trays[o.trays.length-1].e!==null)return'지금 끼고 있는 장치가 없어요. 마지막 장치의 끝을 "지금"으로 적어 주세요.';
+o.outs.sort((a,b)=>a.s-b.s);for(let i=1;i<o.outs.length;i++){const a=o.outs[i-1],b=o.outs[i];if(a.e===null||a.e>b.s)return b.l}
+o.outs.forEach(x=>delete x.l);return o};
+const row=(t,sub,right)=>`<div class="set"><span>${t}${sub}</span>${right}</div>`,sub=(id,t)=>`<span class="mut" id="${id}">${t}</span>`,field=(id,t,unit,v,extra)=>`<label class="set"><span>${t} <span class="mut" style="display:inline">(${unit})</span></span><input id="${id}" type="number" value="${v}" ${extra}></label>`;
+/* 로그인했으면 기록이 서버에 있으므로 백업 기능은 보이지 않는다 */
+const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',on?'':'로그인하면 폰을 바꿔도 기록이 남아요.'),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
-$('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=auth()?logout:login;if($('g-pw'))$('g-pw').onclick=repass;if(acct())$('g-net').textContent=state()}
-$('g-b').onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
+$('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=on?logout:login;if(acct())$('g-net').textContent=state()}
+if(on){$('g-pw').onclick=repass;return}
+$('g-b').onclick=async()=>{const x=toText(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
 $('g-r').onclick=restore};
-const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요.</p><textarea id="r-x" rows="5" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);
-$('r-ok').onclick=()=>{let o;try{o=JSON.parse($('r-x').value)}catch(e){}if(!valid(o)){$('r-err').textContent='백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';return}dlg.close();change('기록을 불러왔어요',()=>{S=o})}};
+const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요. 글에서 날짜나 시각을 고친 뒤 불러와도 돼요.</p><textarea id="r-x" rows="8" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);
+$('r-ok').onclick=()=>{const x=$('r-x').value.trim();let o;if(x[0]==='{'){try{o=JSON.parse(x)}catch(e){}}else o=fromText($('r-x').value);if(!valid(o)){$('r-err').textContent=typeof o==='string'?o:'백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';return}dlg.close();change('기록을 불러왔어요',()=>{S=o})}};
 
 $('s-date').value=ymd(Date.now());$('s-restore').onclick=restore;
 $('s-go').onclick=()=>{const n=+$('s-n').value,t=$('s-total').value?+$('s-total').value:null,c=+$('s-cycle').value,g=+$('s-goal').value,s=pd($('s-date').value),since=d0(Date.now()),first={n,set:1,s,e:null,x:0};let L=[],er=!(Number.isInteger(n)&&n>0)?'장치 번호를 확인해 주세요.':!(s<=Date.now())?'시작한 날을 확인해 주세요.':nums(g,c,t,n);
