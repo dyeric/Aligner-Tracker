@@ -2,7 +2,12 @@ import re
 # 앱 이름은 여기서만 바꿉니다. SHORT는 홈 화면 아이콘 밑에 나옵니다.
 NAME='Aligner Tracker'
 SHORT='Aligner'
-s=open('src/page.html').read().replace('{{NAME}}',NAME)
+# 서버 저장에 쓰는 Supabase 주소와 공개용 키(sb_publishable_...). 비워 두면 서버 저장 기능이 화면에 나오지 않습니다.
+# 비밀 키(sb_secret_..., service_role)와 데이터베이스 비밀번호는 절대 넣지 마세요.
+SB_URL='https://utvituoheatjrxdmrole.supabase.co'
+SB_KEY='sb_publishable_bgSGiA805nU2aVvTts1lQw_ceFoxw9s'
+assert not SB_KEY or SB_KEY.startswith('sb_publishable_')
+s=open('src/page.html').read().replace('{{NAME}}',NAME).replace('{{SB_URL}}',SB_URL).replace('{{SB_KEY}}',SB_KEY)
 open('preview.html','w').write(s.replace('<!--HEAD-->\n','').replace('<!--SW-->',''))
 h='''<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="'''+SHORT+'''"><meta name="theme-color" content="#0e0b0d"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">'''
