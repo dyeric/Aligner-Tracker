@@ -21,6 +21,9 @@ const fine={v:1,goal:22,cycle:7,total:null,mode:'dark',since:at('2026-12-24T00:0
 await put(fine);assert.equal(await load(await copy()),'');{const o=await st();assert.equal(o.outs.length,3);o.outs.forEach((x,i)=>{assert(x.e>x.s&&(!i||x.s>=o.outs[i-1].e));assert(Math.abs(x.s-fine.outs[i].s)<6e4&&Math.abs(x.e-fine.outs[i].e)<6e4)})}
 // 장치를 1분 안에 두 번 바꿔도 불러올 수 있다
 {const T=['T00:00:00','T09:00:10','T09:00:40'].map(x=>at('2026-12-24'+x));await put({...fine,outs:[],trays:T.map((s,i)=>({n:i+1,set:1,s,e:T[i+1]??null,x:0}))});assert.equal(await load(await copy()),'');assert.deepEqual((await st()).trays.map(t=>t.s),T)}
+// 기록 시작일 전에 채운 날(days)과, 채우지 않았지만 전날 밤부터 이어진 기록을 구분한다
+{const old={...full,days:[at('2026-12-19T00:00'),at('2026-12-20T00:00')],outs:[{s:at('2026-12-19T12:00'),e:at('2026-12-19T12:30')},{s:at('2026-12-21T23:30'),e:at('2026-12-22T00:10')},...full.outs]};await put(old);const x=await copy();
+assert(x.includes('[뺀 기록]\n2026-12-19 (토)\n  12:00 ~ 12:30 (30분)\n2026-12-20 (일) 뺀 기록 없음\n2026-12-21 (월) 채우지 않은 날\n  23:30 ~ 다음 날 00:10 (40분)\n2026-12-22 (화)'),x);await put(fine);assert.equal(await load(x),'');assert.deepEqual(await st(),old)}
 // 글을 고쳐서 불러오기
 await put(full);assert.equal(await load(t.replace('08:10 ~ 08:45 (35분)','7:30 ~ 8:45\n13:00-13:20')),'');{const o=await st();assert.equal(o.outs[0].s,at('2026-12-22T07:30'));assert.equal(o.outs[1].s,at('2026-12-22T13:00'));assert.equal(o.outs.length,5)}
 // 잘못된 글은 바꾸지 않고 알려 준다

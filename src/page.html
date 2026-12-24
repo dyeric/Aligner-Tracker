@@ -285,14 +285,14 @@ const clock=T=>{const N={},k=t=>Math.floor(t/MIN);new Set(T).forEach(t=>N[k(t)]=
 const toText=o=>{const n=Date.now(),outs=o.outs.filter(x=>x.e===null||Math.floor(x.e/1e3)>Math.floor(x.s/1e3)),c=clock(outs.flatMap(x=>[x.s,x.e]).filter(Boolean)),ct=clock(o.trays.map(t=>t.s)),full=t=>ymd(t)+(t===d0(t)?'':' '+ct(t)),L=[document.title+' 백업',dayName(n)+' '+hm(n)+'에 복사','','[설정]','하루 착용 목표: '+o.goal+'시간','교체 주기: '+o.cycle+'일','전체 장치: '+(o.total?o.total+'개':'모름'),'기록 시작일: '+ymd(o.since),'화면: '+(o.mode==='light'?'밝은 색':'어두운 색')];
 if(hex(o.bg))L.push('배경 색: '+o.bg);if(hex(o.pt))L.push('포인트 색: '+o.pt);
 L.push('','[장치]');for(const t of o.trays)L.push((t.set>1?'추가 '+(t.set-1)+'차 ':'')+t.n+'번: '+full(t.s)+' ~ '+(t.e===null?'지금':full(t.e))+(t.x?', 교체일 '+Math.abs(t.x)+'일 '+(t.x>0?'늦춤':'당김'):'')+(t.w===undefined?'':', 기록 시작 전에 낀 시간 '+ +(t.w/HR).toFixed(4)+'시간'));
-L.push('','[뺀 기록]');const D=new Map;for(let a=o.since;a<=n;a=add(a,1))D.set(a,[]);for(const x of outs){const a=d0(x.s);D.has(a)||D.set(a,[]);D.get(a).push(x)}
-for(const[a,X]of[...D].sort((x,y)=>x[0]-y[0])){L.push(dayName(a)+(X.length?'':' 뺀 기록 없음'));for(const x of X){const k=x.e===null?0:diff(x.s,x.e);L.push('  '+c(x.s)+' ~ '+(x.e===null?'아직 빼고 있음':(k===1?'다음 날 ':k?ymd(x.e)+' ':'')+c(x.e)+' ('+dur(x.e-x.s)+')'))}}
+L.push('','[뺀 기록]');const D=new Map,own=new Set(o.days||[]);for(const a of own)D.set(a,[]);for(let a=o.since;a<=n;a=add(a,1))D.set(a,[]);for(const x of outs){const a=d0(x.s);D.has(a)||D.set(a,[]);D.get(a).push(x)}
+for(const[a,X]of[...D].sort((x,y)=>x[0]-y[0])){L.push(dayName(a)+(a<o.since&&!own.has(a)?' 채우지 않은 날':X.length?'':' 뺀 기록 없음'));for(const x of X){const k=x.e===null?0:diff(x.s,x.e);L.push('  '+c(x.s)+' ~ '+(x.e===null?'아직 빼고 있음':(k===1?'다음 날 ':k?ymd(x.e)+' ':'')+c(x.e)+' ('+dur(x.e-x.s)+')'))}}
 return L.join('\n')};
 /* 글을 기록으로 바꾼다. 못 읽으면 어느 줄이 문제인지 문자열로 돌려준다 */
 const fromText=src=>{const o={v:1,goal:NaN,cycle:NaN,total:null,mode:'dark',since:NaN,outs:[],trays:[]},n=Date.now(),DT='(\\d{4}-\\d\\d?-\\d\\d?)(?: +(\\d\\d?:\\d\\d(?::\\d\\d)?))?',TM='(\\d\\d?:\\d\\d(?::\\d\\d)?)',SP='\\s*[~∼〜\\-–—]\\s*';
 const at=(d,t)=>{const[y,m,k]=d.split('-').map(Number),[h,i,c]=(t||'0:0').split(':').map(Number),x=new Date(y,m-1,k,h,i,c||0);return x.getMonth()===m-1&&x.getDate()===k&&h<24&&i<60&&!(c>59)?+x:NaN};
-const tr=RegExp('^(?:추가 *(\\d+)차 *)?(\\d+)번 *: *'+DT+SP+'(?:'+DT+'|지금)(.*)$'),dy=/^(\d{4}-\d\d?-\d\d?)(?: *\([^)]*\))?(?: *뺀 기록 없음)?$/,ot=RegExp('^'+TM+SP+'(?:(아직 빼고 있음)|(?:(다음 날) +|(\\d{4}-\\d\\d?-\\d\\d?) +)?'+TM+')(?: *\\([^)]*\\))?$');
-let sec='',d='',lines=src.split(/\r?\n/);
+const tr=RegExp('^(?:추가 *(\\d+)차 *)?(\\d+)번 *: *'+DT+SP+'(?:'+DT+'|지금)(.*)$'),dy=/^(\d{4}-\d\d?-\d\d?)(?: *\([^)]*\))?(?: *(뺀 기록 없음|채우지 않은 날))?$/,ot=RegExp('^'+TM+SP+'(?:(아직 빼고 있음)|(?:(다음 날) +|(\\d{4}-\\d\\d?-\\d\\d?) +)?'+TM+')(?: *\\([^)]*\\))?$');
+let sec='',d='',days=new Set,lines=src.split(/\r?\n/);
 for(let i=0;i<lines.length;i++){const l=lines[i].replace(/[\s\u200b]+/g,' ').trim(),bad=w=>(i+1)+'번째 줄'+(w||'을 읽지 못했어요')+': '+l;let m;if(!l)continue;
 if(m=l.match(/^\[(설정|장치|뺀 기록)\]$/)){sec=m[1];continue}if(!sec)continue;
 if(sec==='설정'){const k=l.indexOf(':'),a=l.slice(0,k).trim(),v=l.slice(k+1).trim(),q=parseFloat(v);
@@ -300,13 +300,15 @@ if(a==='하루 착용 목표'&&q>=1&&q<=23.5)o.goal=q;else if(a==='교체 주기
 else if(sec==='장치'){if(!(m=l.match(tr)))return bad();const t={n:+m[2],set:m[1]?+m[1]+1:1,s:at(m[3],m[4]),e:m[5]?at(m[5],m[6]):null,x:0},p=o.trays[o.trays.length-1];let z=m[7];
 z=z.replace(/, *교체일 (\d+)일 (늦춤|당김)/,(_,a,b)=>{t.x=b==='늦춤'?+a:-a;return''}).replace(/, *기록 시작 전에 낀 시간 (\d+(?:\.\d+)?)시간/,(_,a)=>{t.w=Math.round(a*HR);return''});
 if(z.trim()||!t.n||Number.isNaN(t.s)||Number.isNaN(t.e))return bad();if(t.s>n||(t.e!==null&&(t.e<=t.s||t.e>n)))return bad('의 날짜를 확인해 주세요');if(p&&(p.e===null||p.e>t.s))return bad('이 앞 장치와 날짜가 겹쳐요');o.trays.push(t)}
-else if(m=l.match(dy)){d=m[1];if(!(at(d)<=n))return bad('의 날짜를 확인해 주세요')}
+else if(m=l.match(dy)){d=m[1];if(!(at(d)<=n))return bad('의 날짜를 확인해 주세요');if(m[2]!=='채우지 않은 날')days.add(at(d))}
 else{if(!d||!(m=l.match(ot)))return bad();const s=at(d,m[1]),e=m[2]?null:m[3]?at(ymd(add(at(d),1)),m[5]):at(m[4]||d,m[5]);if(Number.isNaN(s)||Number.isNaN(e))return bad();if(s>n||(e!==null&&(e<=s||e>n+MIN)))return bad('의 시각을 확인해 주세요');o.outs.push({s,e,l:bad('이 다른 기록과 겹쳐요')})}}
 if(!sec)return'백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';
 if(![o.goal,o.cycle,o.since].every(Number.isFinite)||!o.trays.length)return'빠진 내용이 있어요. 전체를 복사했는지 확인해 주세요.';
 if(o.trays[o.trays.length-1].e!==null)return'지금 끼고 있는 장치가 없어요. 마지막 장치의 끝을 "지금"으로 적어 주세요.';
 o.outs.sort((a,b)=>a.s-b.s);for(let i=1;i<o.outs.length;i++){const a=o.outs[i-1],b=o.outs[i];if(a.e===null||a.e>b.s)return b.l}
-o.outs.forEach(x=>delete x.l);return o};
+o.outs.forEach(x=>delete x.l);
+/* 기록 시작일 전에 직접 채운 날. 전날 밤에 빼서 넘어온 기록만 있는 날은 넣지 않는다 */
+days=[...days].filter(a=>a<o.since).sort((a,b)=>a-b);if(days.length)o.days=days;return o};
 const row=(t,sub,right)=>`<div class="set"><span>${t}${sub}</span>${right}</div>`,sub=(id,t)=>`<span class="mut" id="${id}">${t}</span>`,field=(id,t,unit,v,extra)=>`<label class="set"><span>${t} <span class="mut" style="display:inline">(${unit})</span></span><input id="${id}" type="number" value="${v}" ${extra}></label>`;
 /* 로그인했으면 기록이 서버에 있으므로 백업 기능은 보이지 않는다 */
 const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',on?'':'로그인하면 폰을 바꿔도 기록이 남아요.'),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
