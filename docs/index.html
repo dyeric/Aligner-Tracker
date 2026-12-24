@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Aligner"><meta name="theme-color" content="#0e0b0d"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <style>
-:root{color-scheme:dark;--bg:#0e0b0d;--card:#1b1518;--line:#33282d;--ink:#f8eff3;--mut:#b09fa7;--pink:#ff4f93;--on:#21040f;--off:#3a2e34;--shell:#ffffff1c}
+:root{color-scheme:dark;--bg:#0e0b0d;--card:#1b1518;--line:#33282d;--ink:#f8eff3;--mut:#b09fa7;--pink:#ff4f93;--pt:var(--pink);--on:#21040f;--off:#3a2e34;--shell:#ffffff1c}
 :root[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f7eff2;--line:#e6d6dc;--ink:#22151b;--mut:#74616a;--pink:#d91e66;--on:#fff;--off:#e2d3d9;--shell:#22151b14}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
@@ -17,7 +17,7 @@ h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:18px;margin:28px 0 8px}p
 button,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35}button:active:not(:disabled){opacity:.7}
-:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
 .pri{background:var(--pink);color:var(--on);font-weight:700}.txt{background:none;padding:8px 4px;color:var(--mut)}
 .ico{width:44px;padding:0;font-size:20px;flex:none}
 input,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;-webkit-appearance:none;appearance:none}
@@ -33,7 +33,7 @@ label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;disp
 .note{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
 .due{background:var(--pink);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:12px}.due button{background:var(--on);color:var(--pink);font-weight:700;width:100%;margin-top:8px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:4px 12px calc(env(safe-area-inset-bottom) + 4px);z-index:2}
-nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:none;color:var(--mut);min-height:52px}nav button[aria-current=page]{color:var(--pink);font-weight:700}
+nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:none;color:var(--mut);min-height:52px}nav button[aria-current=page]{color:var(--pt);font-weight:700}
 .day{position:relative;height:46px;border-radius:12px;background:var(--off);overflow:hidden;margin-top:14px}.day i{position:absolute;inset-block:0;background:var(--pink);min-width:3px}.day u{position:absolute;inset-block:0;right:0;background:var(--bg);opacity:.72}
 .mk{position:relative;height:28px;margin-top:14px}.mk+.day{margin-top:0}.mk b{position:absolute;bottom:5px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;font-size:13px;line-height:1.4;white-space:nowrap}.day s{position:absolute;inset-block:0;width:4px;margin-left:-2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
 .chg b b{background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;white-space:nowrap}
@@ -45,7 +45,10 @@ nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:no
 dialog{width:min(440px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog button{background:var(--off)}dialog .pri{background:var(--pink)}
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
-.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pink);font-size:15px;min-height:1.5em}
+.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
+dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line),0 -8px 40px #0006}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}dialog .sw button{padding:0;border:1px solid var(--mut);background:var(--c)}.sw button[aria-pressed=true],.pick.on input{outline:3px solid var(--ink);outline-offset:2px}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0}.pick input{width:64px;min-height:44px;margin:0;padding:4px;flex:none;cursor:pointer}.pick input::-webkit-color-swatch-wrapper{padding:0}.pick input::-webkit-color-swatch{border:0;border-radius:8px}
 #toast{position:fixed;inset:auto 14px calc(env(safe-area-inset-bottom) + 74px);max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;z-index:3}#toast button{background:none;color:inherit;font-weight:700;text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){#shell,.t{transition:opacity .35s,fill .35s}}
 </style></head><body>
@@ -149,10 +152,26 @@ $('v-tray').innerHTML=`<h1 class="num">${t.n}번 장치${S.total?` <span class="
 <button class="pri" id="y-swap" style="width:100%;min-height:56px;margin-top:10px" ${last?'disabled':''}>${last?'마지막 장치예요':t.n+1+'번으로 교체했어요'}</button>
 <div class="row"><button class="txt" id="y-edit">번호·시작일 고치기</button><button class="txt" id="y-set">추가 장치 시작</button></div>
 <h2>장치별 누적 착용</h2><p class="mut">장치 하나에 ${TARGET/HR}시간이 목표예요.</p>${[...S.trays].reverse().map(x=>{const c=total(x),e=Math.min(100,c.est/TARGET*100),w=Math.min(100-e,c.rec/TARGET*100);return `<div class="cum num"><div class="row"><span><b>${x.set>1?'추가 '+(x.set-1)+'차 · ':''}${x.n}번</b> <span class="mut">${md(x.s)} – ${x.e?md(x.e):'지금'}</span></span><b>${c.days?'약 ':''}${dur(c.sum)}</b></div><div class="bar"><i class="est" style="width:${e}%"></i><i style="width:${w}%"></i></div><div class="row mut"><span>${c.avg===null?'':'하루 평균 '+dur(c.avg)}</span><span>${c.left<=0?'목표 달성':dur(c.left)+(x.e?' 부족':' 남음')}</span></div>${c.days?`<div class="mut">앱을 쓰기 전 ${c.days}일은 하루 ${S.goal}시간씩 낀 것으로 어림했어요.</div>`:''}</div>`}).join('')}`};
-const render=()=>{document.documentElement.dataset.mode=S?.mode||'dark';const v=S?view:'setup';for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
+/* 화면 색: 배경(S.bg)과 포인트(S.pt)만 저장하고 나머지는 읽기 좋게 계산한다. 고르지 않았으면 CSS 기본값을 그대로 쓴다 */
+const BASE={dark:{bg:'#0e0b0d',card:'#1b1518',off:'#3a2e34',pink:'#ff4f93'},light:{bg:'#ffffff',card:'#f7eff2',off:'#e2d3d9',pink:'#d91e66'}};
+const hex=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():null,rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,k)=>{const y=rgb(b);return'#'+rgb(a).map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const lum=c=>{const[r,g,b]=rgb(c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},far=(a,b)=>{const y=rgb(b);return Math.hypot(...rgb(a).map((v,i)=>v-y[i]))};
+const best=c=>con('#ffffff',c)>=con('#000000',c)?'#ffffff':'#000000';
+const until=(c,to,ok)=>{for(let k=0;k<1;k+=.05){const x=mix(c,to,k);if(ok(x))return x}return to};
+const look=()=>S?.mode==='light'?'light':'dark';
+const colors=()=>{const bg0=hex(S?.bg),pt0=hex(S?.pt),m=bg0?(best(bg0)==='#ffffff'?'dark':'light'):look(),B=BASE[m],v={};if(!bg0&&!pt0)return{m,bg:B.bg,v};
+const bg=bg0||B.bg,to=best(bg),anti=to==='#ffffff'?'#000000':'#ffffff';let card=B.card,off=B.off;
+if(bg0){const step=k=>{const x=mix(bg,to,k);return con(x,to)>=5.5?x:mix(bg,anti,k)};card=step(.06);off=step(.18);const ink=until(mix(to,bg,.06),to,x=>con(x,bg)>=7&&con(x,off)>=4.5);
+Object.assign(v,{bg,card,off,ink,line:mix(card,ink,.14),mut:until(mix(ink,bg,.38),to,x=>con(x,bg)>=4.5&&con(x,card)>=4.5),shell:to+'1c'})}
+const want=pt0||B.pink,pink=until(want,to,x=>[bg,card,off].every(y=>far(x,y)>=60));
+Object.assign(v,{pink,on:best(pink),pt:until(pink,to,x=>con(x,bg)>=4.5&&con(x,card)>=4.5)});return{m,bg,v,moved:pink!==want}};
+const paint=()=>{const c=colors(),e=document.documentElement;e.dataset.mode=c.m;for(const k of['bg','card','off','ink','line','mut','shell','pink','on','pt'])c.v[k]?e.style.setProperty('--'+k,c.v[k]):e.style.removeProperty('--'+k);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg);return c};
+const render=()=>{paint();const v=S?view:'setup';for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
 
 /* 창 */
-const dlg=$('dlg'),show=h=>{dlg.innerHTML=h.replace("<h2>","<h2 tabindex=\"-1\" autofocus style=\"outline:0\">");dlg.open||dlg.showModal();dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlg.close())};
+const dlg=$('dlg'),show=h=>{dlg.className='';dlg.innerHTML=h.replace("<h2>","<h2 tabindex=\"-1\" autofocus style=\"outline:0\">");dlg.open||dlg.showModal();dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlg.close())};
 dlg.onclick=e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)dlg.close()};
 const nud=k=>`<div class="nudge">${[-10,-5,5,10].map(m=>`<button data-k="${k}" data-m="${m}">${m>0?'+':'−'}${Math.abs(m)}분</button>`).join('')}</div>`;
 const editOut=(o,base)=>{const n=Date.now(),isNew=!o,op=o&&o.e===null,s=o?o.s:base-15*MIN,e=o?(o.e??n):base;
@@ -166,10 +185,21 @@ $('n-ok').onclick=()=>{const n=+$('n-n').value,v=$('n-d').value,s=v===ymd(t.s)?t
 const newSet=()=>{show(`<h2>추가 장치 시작</h2><p class="mut">새로 받은 장치를 1번부터 다시 세요. 지금까지 기록은 그대로 남아요.</p><label>새 장치는 전체 몇 개예요? (모르면 비워 두세요)<input id="w-t" type="number" inputmode="numeric" min="1"></label><p class="err" id="w-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="w-ok">1번부터 시작</button></div>`);
 $('w-ok').onclick=()=>{const v=$('w-t').value,k=v?+v:null;if(k!==null&&!(Number.isInteger(k)&&k>0)){$('w-err').textContent='개수를 확인해 주세요.';return}dlg.close();change('추가 장치 1번을 시작했어요',()=>{const t=tray(),n=Date.now();t.e=n;S.total=k;S.trays.push({n:1,set:t.set+1,s:n,e:null,x:0})})}};
 const nums=(g,c,t,n)=>!(g>=1&&g<=23.5)?'목표는 1시간에서 23.5시간 사이로 넣어 주세요.':!(Number.isInteger(c)&&c>0)?'교체 주기를 확인해 주세요.':t!==null&&!(Number.isInteger(t)&&t>=n)?'전체 개수가 지금 번호보다 작아요.':'';
+const BGS=[['#0e0b0d','기본 어두운 색'],['#ffffff','기본 밝은 색'],['#0f1a2e','남색'],['#10231c','짙은 초록'],['#fbf3e4','크림색'],['#efe9fb','연보라']],PTS=[['','기본 핑크'],['#ff7a59','코랄'],['#ffc93c','노랑'],['#35c98a','초록'],['#4c8dff','파랑'],['#a67cff','보라']];
+const palette=()=>{const sw=(k,L)=>`<div class="sw">${L.map(([c,n])=>`<button data-${k}="${c}" aria-label="${n}" style="--c:${c||'var(--dp)'}"></button>`).join('')}</div><label class="pick">원하는 색 직접 고르기<input type="color" id="c-${k}"></label>`;
+show(`<h2>화면 색</h2><p style="margin-top:12px"><b>배경</b></p>${sw('bg',BGS)}<p style="margin-top:20px"><b>포인트 컬러</b></p>${sw('pt',PTS)}<p class="mut" id="c-msg" role="status" style="margin-top:16px"></p><div class="act"><button id="c-0">기본색으로</button><button class="pri" data-x>완료</button></div>`);dlg.className='see';
+const mark=()=>{const c=paint(),bg=hex(S.bg)||c.bg,pt=hex(S.pt)||'',dp=BASE[c.m].pink;dlg.style.setProperty('--dp',dp);
+for(const[k,v,L]of[['bg',bg,BGS],['pt',pt,PTS]]){dlg.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));const i=$('c-'+k);if(document.activeElement!==i||!i.value)i.value=v||dp;i.parentNode.classList.toggle('on',!L.some(x=>x[0]===v))}
+$('c-msg').textContent=c.moved?'포인트 컬러가 배경과 비슷해서 구분되도록 조금 바꿔 보여드려요.':'글자와 버튼 색은 읽기 좋게 자동으로 맞춰요.'};
+/* 되돌리기는 기록만 되돌리도록, 색을 바꾸면 되돌리기 기록의 색도 함께 바꾼다 */
+const put=o=>{const set=x=>{if(x){Object.assign(x,o);for(const k of['bg','pt'])x[k]||delete x[k]}return x};set(S);hist=hist.map(h=>JSON.stringify(set(JSON.parse(h))));save();mark()};
+const bg=c=>put(c===BASE.dark.bg?{mode:'dark',bg:null}:c===BASE.light.bg?{mode:'light',bg:null}:{mode:best(c)==='#ffffff'?'dark':'light',bg:c});
+dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>bg(b.dataset.bg));dlg.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>put({pt:b.dataset.pt}));
+$('c-bg').oninput=e=>bg(e.target.value);$('c-pt').oninput=e=>put({pt:e.target.value});$('c-0').onclick=()=>put({mode:'dark',bg:null,pt:null});mark()};
 const settings=()=>{show(`<h2>설정</h2><label>하루 착용 목표 (시간)<input id="g-g" type="number" inputmode="decimal" step="0.5" value="${S.goal}"></label><label>교체 주기 (일)<input id="g-c" type="number" inputmode="numeric" value="${S.cycle}"></label><label>전체 장치 개수<input id="g-t" type="number" inputmode="numeric" value="${S.total??''}"></label><p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>
-<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">${S.mode==='light'?'어둡게':'밝게'}<br>보기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div><p class="mut" id="g-msg">기록은 이 폰에만 저장돼요. 백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
+<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div><p class="mut" id="g-msg">기록은 이 폰에만 저장돼요. 백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
-$('g-m').onclick=()=>{S.mode=S.mode==='light'?'dark':'light';save();render();dlg.close()};
+$('g-m').onclick=palette;
 $('g-b').onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
 $('g-r').onclick=restore};
 const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요.</p><textarea id="r-x" rows="5" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);

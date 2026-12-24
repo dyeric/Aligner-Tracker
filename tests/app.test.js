@@ -28,6 +28,19 @@ await p.click('[data-v=log]');assert.match(await T('#v-log'),/\d\d:\d\d 장치 �
 await p.click('[data-d="-1"]');assert.equal(await p.locator('.chg,.day s,.mk').count(),0);
 await p.clock.fastForward(7*864e5);await p.click('[data-v=today]');await p.waitForTimeout(500);assert(await p.isVisible('#t-due'));await p.screenshot({path:'shots/s6.png'});
 const bk=JSON.stringify(await st());await p.click('#t-set');await p.screenshot({path:'shots/s7.png'});await p.click('#g-r');await p.fill('#r-x','zzz');await p.click('#r-ok');assert.match(await T('#r-err'),/아니에요/);await p.fill('#r-x',bk);await p.click('#r-ok');assert.deepEqual(await st(),JSON.parse(bk));
+// 화면 색: 고르지 않으면 기본값 그대로, 고르면 저장되고 글자는 늘 읽힌다
+{const css=k=>p.evaluate(k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim(),k),con=(a,b)=>{const L=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+assert.equal(await p.getAttribute('html','style'),null);
+await p.click('#t-set');await p.click('#g-m');await p.click('[data-bg="#ffffff"]');assert.equal((await st()).mode,'light');assert.equal(await css('pink'),'#d91e66');
+for(const bg of['#0f1a2e','#fbf3e4','#777777','#808080','#ff4f93','#ff0000','#00ff00','#0000ff','#ffff00','#000000','#fefefe'])for(const pt of['#ffc93c','#4c8dff','#ffffff','#000000','#777777',bg]){
+await p.fill('#c-bg',bg);await p.fill('#c-pt',pt);const c={};for(const k of['bg','card','off','ink','mut','pink','on','pt'])c[k]=await css(k);assert.equal(c.bg,bg);
+for(const[a,b]of[['ink','bg'],['ink','card'],['ink','off'],['mut','bg'],['mut','card'],['pt','bg'],['pt','card'],['on','pink']])assert(con(c[a],c[b])>=4.5,`${bg} ${pt} ${a}/${b} ${con(c[a],c[b])}`);assert.notEqual(c.pink,c.bg)}
+await p.click('[data-bg="#0f1a2e"]');await p.click('[data-pt="#ffc93c"]');await p.screenshot({path:'shots/c1.png'});await p.click('dialog [data-x]');await p.screenshot({path:'shots/c2.png'});
+await p.click('#t-undo');let s=await st();assert.deepEqual([s.bg,s.pt],['#0f1a2e','#ffc93c']);await p.reload();assert.equal(await css('bg'),'#0f1a2e');assert.equal(await css('pink'),'#ffc93c');
+await p.click('#t-set');await p.click('#g-m');await p.fill('#c-bg','#f3c9d6');await p.fill('#c-pt','#7a2cff');await p.screenshot({path:'shots/c3.png'});await p.click('dialog [data-x]');for(const v of['today','log','week','tray']){await p.click(`[data-v=${v}]`);await p.waitForTimeout(400);await p.screenshot({path:`shots/c-${v}.png`})}await p.click('[data-v=today]');
+await p.click('#t-set');await p.click('#g-r');await p.fill('#r-x',JSON.stringify({...JSON.parse(bk),bg:'red;}<b>',pt:5}));await p.click('#r-ok');assert.equal(await css('bg'),'#0e0b0d');
+await p.click('#t-set');await p.click('#g-m');await p.click('#c-0');await p.click('dialog [data-x]');s=await st();assert(!('bg'in s)&&!('pt'in s)&&s.mode==='dark');assert.equal(await css('pink'),'#ff4f93');
+await p.click('#t-set');await p.click('#g-r');await p.fill('#r-x',bk);await p.click('#r-ok');assert.deepEqual(await st(),JSON.parse(bk))}
 await p.click('[data-v=tray]');assert.match(await T('.cum'),/8번.*16[78]시간.*목표 달성$/);await p.screenshot({path:'shots/s9.png',fullPage:true});
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();srv.close();srv.closeAllConnections();await p.reload();assert.match(await T('#t-n'),/8번/);
