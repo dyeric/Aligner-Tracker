@@ -2,11 +2,11 @@
 
 Unofficial wear-time tracker for Invisalign and other clear aligners.
 
-Invisalign 등 투명 교정 장치의 착용 시간과 장치 번호를 기록하는 아이폰용 웹앱입니다. 로그인과 서버 없이 기록을 폰 안에 저장합니다.
+Invisalign 등 투명 교정 장치의 착용 시간과 장치 번호를 기록하는 아이폰용 웹앱입니다. 기록은 폰 안에 저장하고, 로그인하면 Supabase 서버에도 복사합니다. 로그인하지 않아도 쓸 수 있습니다.
 
 - 이어서 개발할 때: [HANDOFF.md](HANDOFF.md)
 - 빌드: `python3 build.py`
-- 시험: `node tests/app.test.js` (Playwright와 Chromium 필요, 저장소 맨 위 폴더에서 실행)
+- 시험: `node tests/app.test.js`, `node tests/sync.test.js` (Playwright와 Chromium 필요, 저장소 맨 위 폴더에서 실행)
 
 `docs/`가 웹에 올라가는 폴더입니다. 직접 고치지 말고 `src/page.html`을 고친 뒤 빌드하세요.
 
