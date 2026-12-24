@@ -17,9 +17,15 @@ await p.click('[data-o="0"]');await p.click('[data-k=e-e][data-m="10"]');await p
 await p.click('#l-add');await p.fill('#e-s','2026-12-23T21:05');await p.fill('#e-e','2026-12-23T21:30');await p.click('#e-ok');assert.match(await T('#e-err'),/겹쳐요/);await p.fill('#e-s','2026-12-23T12:00');await p.fill('#e-e','2026-12-23T14:00');await p.click('#e-ok');
 await p.click('[data-v=week]');assert.match(await T('#v-week'),/부족/);await p.screenshot({path:'shots/s4.png'});
 await p.click('[data-v=tray]');await p.click('#y-more');assert.match(await T('#v-tray'),/12월 27일/);await p.click('#y-swap');assert.match(await T('#v-tray h1'),/8번/);await p.click('#toast button');assert.match(await T('#v-tray h1'),/7번/);await p.click('#y-swap');await p.screenshot({path:'shots/s5.png'});
+// 장치별 누적: 앱을 쓰기 전 4일은 하루 22시간(88시간)으로 어림하고, 새 장치는 0분부터
+assert.deepEqual(await p.$$eval('.cum',e=>e.map(x=>x.querySelector('b').textContent)),['8번','7번']);
+{const s=await st(),t=s.trays[0],out=s.outs.reduce((a,o)=>a+o.e-o.s,0),m=Math.floor((88*36e5+t.e-s.since-out)/6e4),c=await T('.cum >> nth=1');
+assert(c.includes(`약 ${Math.floor(m/60)}시간${m%60?' '+m%60+'분':''}`),c);assert.match(c,/부족앱을 쓰기 전 4일은 하루 22시간씩/)}
+assert.match(await T('.cum'),/8번 12월 24일 – 지금0분.*150시간 남음$/);
 await p.click('#y-set');await p.click('#w-ok');assert.match(await T('#v-tray'),/추가 1차 · 1번/);await p.click('#toast button');
 await p.clock.fastForward(7*864e5);await p.click('[data-v=today]');await p.waitForTimeout(500);assert(await p.isVisible('#t-due'));await p.screenshot({path:'shots/s6.png'});
-const bk=JSON.stringify(await st());await p.click('#t-set');await p.screenshot({path:'shots/s7.png'});await p.click('#g-r');await p.fill('#r-x','zzz');await p.click('#r-ok');assert.match(await T('#r-err'),/아니에요/);await p.fill('#r-x',bk);await p.click('#r-ok');
+const bk=JSON.stringify(await st());await p.click('#t-set');await p.screenshot({path:'shots/s7.png'});await p.click('#g-r');await p.fill('#r-x','zzz');await p.click('#r-ok');assert.match(await T('#r-err'),/아니에요/);await p.fill('#r-x',bk);await p.click('#r-ok');assert.deepEqual(await st(),JSON.parse(bk));
+await p.click('[data-v=tray]');assert.match(await T('.cum'),/8번.*16[78]시간.*목표 달성$/);await p.screenshot({path:'shots/s9.png',fullPage:true});
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();srv.close();srv.closeAllConnections();await p.reload();assert.match(await T('#t-n'),/8번/);
 console.log('ok',er);await b.close()})().catch(e=>{console.error(e);process.exit(1)})

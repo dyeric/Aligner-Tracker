@@ -24,6 +24,7 @@ input,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--
 label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;display:block}
 [hidden]{display:none!important}
 .bar{height:8px;border-radius:4px;background:var(--off);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.cum{border-bottom:1px solid var(--line);padding:13px 2px}.cum .row{align-items:baseline}.cum .bar{display:flex;margin:8px 0 6px}.cum .bar .est{opacity:.45}
 .arch{position:relative;margin:10px auto 0;max-width:370px}.arch svg{display:block;width:100%}
 .mid{position:absolute;inset:38% 19% auto;text-align:center}
 .mid b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
@@ -133,12 +134,15 @@ $('v-week').innerHTML=`<div class="row"><button class="ico" data-w="-1" aria-lab
 <div class="big num"><div><span class="mut">${wk?'일주일 합계':'이번 주 합계'}</span><b>${dur(sum)}</b></div><div><span class="mut">하루 평균</span><b>${full.length?dur(avg):'내일부터'}</b></div></div>
 ${D.map(x=>`<button class="wk num" data-go="${x.t}" ${x.none?'disabled':''}><span>${W[new Date(x.t).getDay()]}</span><span class="tr"><i class="${x.ok?'':'no'}" style="width:${x.none?0:x.worn/864e5*100}%"></i><u style="left:${S.goal/24*100}%"></u></span><span>${x.none?'–':dur(x.worn)+'<br><span class="mut">'+(x.done?x.ok?'달성':'부족':'진행 중')+'</span>'}</span></button>`).join('')}
 <p class="mut">세로선이 목표 ${S.goal}시간이에요.${full.length?` 끝난 ${full.length}일 중 ${ok}일 달성했어요.`:''} 평균은 끝난 날만 계산해요.</p>`};
+/* 장치 하나의 누적 착용. 앱을 쓰기 전(since 이전)은 기록이 없어 하루 목표만큼 낀 것으로 어림한다 */
+const TARGET=150*HR;
+const total=x=>{const b=x.e??Date.now(),a=Math.max(x.s,S.since),pre=Math.max(0,Math.min(b,S.since)-x.s),est=pre/24*S.goal,rec=Math.max(0,b-a-outIn(a,b)),sum=Math.floor((est+rec)/MIN)*MIN;return{est,rec,sum,left:TARGET-sum,days:pre?diff(x.s,Math.min(b,S.since)):0,avg:b-a>=864e5?rec/(b-a)*864e5:null}};
 const drawTray=()=>{const n=Date.now(),t=tray(),due=add(d0(t.s),S.cycle+t.x),last=S.total&&t.n>=S.total,min=diff(t.s,n)+1;
 $('v-tray').innerHTML=`<h1 class="num">${t.n}번 장치${S.total?` <span class="mut">/ ${S.total}개</span>`:''}</h1><p>${md(t.s)}부터 · ${last?'종료 예정':'교체 예정'} <b>${mdw(due)}</b></p>
 <div class="row" style="margin-top:12px"><button id="y-less" style="flex:1" ${S.cycle+t.x<=1?'disabled':''}>하루 앞당기기</button><button id="y-more" style="flex:1">하루 더 끼기</button></div>
 <button class="pri" id="y-swap" style="width:100%;min-height:56px;margin-top:10px" ${last?'disabled':''}>${last?'마지막 장치예요':t.n+1+'번으로 교체했어요'}</button>
 <div class="row"><button class="txt" id="y-edit">번호·시작일 고치기</button><button class="txt" id="y-set">추가 장치 시작</button></div>
-<h2>장치별 기록</h2>${[...S.trays].reverse().map(x=>{const a=Math.max(x.s,S.since),b=x.e??n,r=b-a;return `<div class="li num"><span><b>${x.set>1?'추가 '+(x.set-1)+'차 · ':''}${x.n}번</b><br><span class="mut">${md(x.s)} – ${x.e?md(x.e):'지금'}</span></span><span style="text-align:right">${r>=864e5?dur((1-outIn(a,b)/r)*864e5)+'<br><span class="mut">하루 평균</span>':'<span class="mut">'+(x.e?'기록이 짧아요':'하루 지나면 평균이 나와요')+'</span>'}</span></div>`}).join('')}`};
+<h2>장치별 누적 착용</h2><p class="mut">장치 하나에 ${TARGET/HR}시간이 목표예요.</p>${[...S.trays].reverse().map(x=>{const c=total(x),e=Math.min(100,c.est/TARGET*100),w=Math.min(100-e,c.rec/TARGET*100);return `<div class="cum num"><div class="row"><span><b>${x.set>1?'추가 '+(x.set-1)+'차 · ':''}${x.n}번</b> <span class="mut">${md(x.s)} – ${x.e?md(x.e):'지금'}</span></span><b>${c.days?'약 ':''}${dur(c.sum)}</b></div><div class="bar"><i class="est" style="width:${e}%"></i><i style="width:${w}%"></i></div><div class="row mut"><span>${c.avg===null?'':'하루 평균 '+dur(c.avg)}</span><span>${c.left<=0?'목표 달성':dur(c.left)+(x.e?' 부족':' 남음')}</span></div>${c.days?`<div class="mut">앱을 쓰기 전 ${c.days}일은 하루 ${S.goal}시간씩 낀 것으로 어림했어요.</div>`:''}</div>`}).join('')}`};
 const render=()=>{document.documentElement.dataset.mode=S?.mode||'dark';const v=S?view:'setup';for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
 
 /* 창 */
