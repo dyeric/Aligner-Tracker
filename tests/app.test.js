@@ -18,6 +18,9 @@ await p.click('#l-add');await p.fill('#e-s','2026-12-23T21:05');await p.fill('#e
 await p.click('[data-v=week]');assert.match(await T('#v-week'),/부족/);await p.screenshot({path:'shots/s4.png'});
 await p.click('[data-v=tray]');await p.click('#y-more');assert.match(await T('#v-tray'),/12월 27일/);await p.click('#y-swap');assert.match(await T('#v-tray h1'),/8번/);await p.click('#toast button');assert.match(await T('#v-tray h1'),/7번/);await p.click('#y-swap');await p.screenshot({path:'shots/s5.png'});
 await p.click('#y-set');await p.click('#w-ok');assert.match(await T('#v-tray'),/추가 1차 · 1번/);await p.click('#toast button');
+// 기록 화면의 교체 표시
+await p.click('[data-v=log]');assert.match(await T('#v-log'),/\d\d:\d\d 장치 교체7번 → 8번/);assert.equal(await p.locator('.day s').count(),1);assert.equal(await T('.mk b'),'8번');await p.screenshot({path:'shots/s8.png'});
+await p.click('[data-d="-1"]');assert.equal(await p.locator('.chg,.day s,.mk').count(),0);
 await p.clock.fastForward(7*864e5);await p.click('[data-v=today]');await p.waitForTimeout(500);assert(await p.isVisible('#t-due'));await p.screenshot({path:'shots/s6.png'});
 const bk=JSON.stringify(await st());await p.click('#t-set');await p.screenshot({path:'shots/s7.png'});await p.click('#g-r');await p.fill('#r-x','zzz');await p.click('#r-ok');assert.match(await T('#r-err'),/아니에요/);await p.fill('#r-x',bk);await p.click('#r-ok');
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
