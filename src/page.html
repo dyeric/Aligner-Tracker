@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>{{NAME}}</title>
+<meta name="claude:search" content="투명 교정 장치 착용 시간을 기록하는 한국어 폰 앱. 뺄 때와 낄 때 버튼을 누르면 오늘 더 뺄 수 있는 시간을 치아 모양 게이지로 보여주고, 기록 수정과 되돌리기, 주간 합계, 장치 번호와 교체일 관리를 한다. 어두운 배경에 핑크 포인트. Aligner wear time tracker, tray timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--HEAD-->
+<style>
+:root{color-scheme:dark;--bg:#0e0b0d;--card:#1b1518;--line:#33282d;--ink:#f8eff3;--mut:#b09fa7;--pink:#ff4f93;--on:#21040f;--off:#3a2e34;--shell:#ffffff1c}
+:root[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f7eff2;--line:#e6d6dc;--ink:#22151b;--mut:#74616a;--pink:#d91e66;--on:#fff;--off:#e2d3d9;--shell:#22151b14}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:18px;margin:28px 0 8px}p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;background:var(--card);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35}button:active:not(:disabled){opacity:.7}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.pri{background:var(--pink);color:var(--on);font-weight:700}.txt{background:none;padding:8px 4px;color:var(--mut)}
+.ico{width:44px;padding:0;font-size:20px;flex:none}
+input,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;-webkit-appearance:none;appearance:none}
+label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;display:block}
+[hidden]{display:none!important}
+.bar{height:8px;border-radius:4px;background:var(--off);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
+.arch{position:relative;margin:10px auto 0;max-width:370px}.arch svg{display:block;width:100%}
+.mid{position:absolute;inset:38% 19% auto;text-align:center}
+.mid b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+#go{width:100%;min-height:76px;font-size:23px;border-radius:22px;margin-top:12px}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.trip button{padding:8px 4px;font-size:15px;line-height:1.25}
+.note{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
+.due{background:var(--pink);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:12px}.due button{background:var(--on);color:var(--pink);font-weight:700;width:100%;margin-top:8px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:4px 12px calc(env(safe-area-inset-bottom) + 4px);z-index:2}
+nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:none;color:var(--mut);min-height:52px}nav button[aria-current=page]{color:var(--pink);font-weight:700}
+.day{position:relative;height:46px;border-radius:12px;background:var(--off);overflow:hidden;margin-top:14px}.day i{position:absolute;inset-block:0;background:var(--pink);min-width:3px}.day u{position:absolute;inset-block:0;right:0;background:var(--bg);opacity:.72}
+.hrs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.li{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px;text-align:left}
+.wk{display:grid;grid-template-columns:26px minmax(0,1fr) 104px;gap:10px;align-items:center;min-height:44px;width:100%;background:none;padding:0;text-align:left}
+.wk span:last-child{text-align:right;font-size:14px;line-height:1.25}.tr{position:relative;height:22px;border-radius:6px;background:var(--card)}.tr i{position:absolute;inset-block:0;left:0;border-radius:6px;background:var(--pink)}.tr i.no{background:var(--mut)}.tr u{position:absolute;inset-block:-4px;width:2px;background:var(--ink)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.big b{display:block;font-size:25px;line-height:1.2}
+dialog{width:min(440px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog button{background:var(--off)}dialog .pri{background:var(--pink)}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
+.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pink);font-size:15px;min-height:1.5em}
+#toast{position:fixed;inset:auto 14px calc(env(safe-area-inset-bottom) + 74px);max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;z-index:3}#toast button{background:none;color:inherit;font-weight:700;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){#shell,.t{transition:opacity .35s,fill .35s}}
+</style></head><body>
+<main>
+<div id="warn" class="note" hidden>이 브라우저에서는 기록이 저장되지 않아요. 비공개 모드라면 일반 모드로 열어 주세요.</div>
+<section id="v-setup" hidden>
+  <h1>{{NAME}}</h1><p class="mut">지금 끼고 있는 장치만 알려 주시면 바로 시작해요.</p>
+  <label>지금 몇 번 장치예요?<input id="s-n" type="number" inputmode="numeric" min="1" value="1"></label>
+  <label>전체 몇 개예요? (모르면 비워 두세요)<input id="s-total" type="number" inputmode="numeric" min="1"></label>
+  <label>며칠마다 바꿔요?<input id="s-cycle" type="number" inputmode="numeric" min="1" value="7"></label>
+  <label>이 장치는 언제부터 꼈어요?<input id="s-date" type="date"></label>
+  <label>하루 착용 목표 (시간)<input id="s-goal" type="number" inputmode="decimal" min="1" max="23.5" step="0.5" value="22"></label>
+  <p class="mut">목표와 교체 주기는 치과에서 들은 대로 넣어 주세요.</p>
+  <p class="err" id="s-err" role="alert"></p>
+  <button class="pri" id="s-go" style="width:100%;min-height:56px">시작하기</button>
+  <button class="txt" id="s-restore" style="width:100%">백업해 둔 기록 불러오기</button>
+</section>
+<section id="v-today" hidden>
+  <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  <div id="t-p" style="margin-top:10px"><div class="bar"><i></i></div></div>
+  <div class="due" id="t-due" hidden><b id="t-duet"></b><button id="t-swap"></button></div>
+  <div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div>
+  <button class="pri" id="go"></button>
+  <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div>
+  <div class="note" id="t-long" hidden>한참 빼고 있어요. 이미 꼈다면 위 버튼으로 낀 시간을 맞춰 주세요.</div>
+  <div class="row" style="margin-top:8px"><span class="mut num" id="t-w"></span><button class="txt" id="t-undo">되돌리기</button></div>
+</section>
+<section id="v-log" hidden></section><section id="v-week" hidden></section><section id="v-tray" hidden></section>
+</main>
+<nav id="nav" hidden><div><button data-v="today">오늘</button><button data-v="log">기록</button><button data-v="week">주간</button><button data-v="tray">장치</button></div></nav>
+<div id="toast" class="row" role="status" hidden><span></span><button>되돌리기</button></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),K='aligner.v1',H='aligner.v1.undo',MIN=6e4,HR=36e5;
+const p2=n=>String(n).padStart(2,'0');
+const d0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
+const add=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return +d};
+const diff=(a,b)=>Math.round((d0(b)-d0(a))/864e5);
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const loc=t=>ymd(t)+'T'+hm(t),pd=s=>s?+new Date(s.length<11?s+'T00:00':s):NaN;
+const W='일월화수목금토',md=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'},mdw=t=>md(t)+' ('+W[new Date(t).getDay()]+')';
+const dur=ms=>{if(ms>=1e3&&ms<MIN)return Math.floor(ms/1e3)+'초';const m=Math.floor(Math.max(0,ms)/MIN+1e-6),h=Math.floor(m/60);return h?h+'시간'+(m%60?' '+m%60+'분':''):m+'분'};
+let S=null,hist=[],view='today',logDay=d0(Date.now()),wk=0,toastT;
+const valid=o=>o&&o.v===1&&Array.isArray(o.outs)&&Array.isArray(o.trays)&&o.trays.length>0&&[o.goal,o.cycle,o.since].every(Number.isFinite)&&o.outs.every(x=>Number.isFinite(x.s)&&(x.e===null||Number.isFinite(x.e)))&&o.trays.every(x=>[x.n,x.set,x.s,x.x].every(Number.isFinite)&&(x.e===null||Number.isFinite(x.e)))&&(o.total===null||Number.isFinite(o.total));
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));S=valid(o)?o:null;hist=JSON.parse(localStorage.getItem(H))||[]}catch(e){}};
+const save=()=>{try{S?localStorage.setItem(K,JSON.stringify(S)):localStorage.removeItem(K);localStorage.setItem(H,JSON.stringify(hist));$('warn').hidden=true}catch(e){$('warn').hidden=false}};
+const change=(msg,f)=>{hist.push(JSON.stringify(S));hist=hist.slice(-5);f();if(S)S.outs.sort((a,b)=>a.s-b.s);save();render();toast(msg)};
+const undo=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render();toast('되돌렸어요',1)};
+const toast=(m,no)=>{const t=$('toast');t.children[0].textContent=m;t.children[1].hidden=!!no;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,no?2000:6000)};
+const open=()=>S.outs.find(o=>o.e===null),tray=()=>S.trays[S.trays.length-1];
+const outIn=(a,b)=>{const n=Date.now();return S.outs.reduce((t,o)=>t+Math.max(0,Math.min(o.e??n,b)-Math.max(o.s,a)),0)};
+const budget=()=>(24-S.goal)*HR;
+const day=t=>{const a=d0(t),b=add(a,1),n=Date.now(),end=Math.min(b,n),raw=outIn(a,end),out=raw<MIN?raw:Math.floor(raw/MIN)*MIN;return{out,worn:Math.max(0,end-a-out),done:b<=n,none:a<S.since||a>n,ok:out<=budget()}};
+const check=(s,e,me)=>{const n=Date.now();if(!Number.isFinite(s)||(e!==null&&!Number.isFinite(e)))return'시간을 모두 입력해 주세요.';if(s>n||(e!==null&&e>n+MIN))return'아직 오지 않은 시간이에요.';if(e!==null&&e<=s)return'낀 시간이 뺀 시간보다 늦어야 해요.';if(s<S.since)return md(S.since)+'부터 기록할 수 있어요.';const hit=S.outs.find(o=>o!==me&&o.s<(e??n)&&(o.e??n)>s);return hit?hm(hit.s)+'–'+(hit.e?hm(hit.e):'지금')+' 기록과 겹쳐요.':''};
+
+/* 치아 게이지 */
+const teeth=[];
+{const N='http://www.w3.org/2000/svg',sv=$('arch'),mk=(n,a)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);sv.append(e);return e};
+const D='M44 268C40 128 88 40 180 40S320 128 316 268';
+mk('path',{id:'shell',d:D,fill:'none',stroke:'var(--shell)','stroke-width':62,'stroke-linecap':'round'});
+const g=mk('path',{d:D,fill:'none'}),L=g.getTotalLength(),w=[44,44,33,32,31,28,34,34,28,31,32,33,44,44],h=[42,42,37,36,33,27,28,28,27,33,36,37,42,42],T=w.reduce((a,b)=>a+b),k=L/T;let c=0;
+w.forEach((x,i)=>{const m=(c+x/2)*k,p=g.getPointAtLength(m),a=g.getPointAtLength(m-1),b=g.getPointAtLength(m+1),r=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,q=x*k-4;c+=x;
+teeth.push(mk('rect',{class:'t',x:-q/2,y:-h[i]/2,width:q,height:h[i],rx:Math.min(q,h[i])*.36,transform:`translate(${p.x} ${p.y}) rotate(${r})`}));
+if(h[i]>35)mk('path',{d:`M${-q*.2} 0H${q*.2}`,stroke:'var(--bg)','stroke-opacity':.35,'stroke-width':2.5,'stroke-linecap':'round',transform:`translate(${p.x} ${p.y}) rotate(${r})`})});}
+
+const tick=()=>{if(!S||view!=='today')return;const n=Date.now(),o=open(),d=day(n),left=budget()-d.out,t=tray(),dn=diff(t.s,n)+1,rem=S.cycle+t.x-dn+1,last=S.total&&t.n>=S.total;
+$('t-n').textContent=t.n+'번 장치';$('t-d').textContent=dn+'일째 · '+(rem>0?(last?'끝나기까지 ':'교체까지 ')+rem+'일':last?'마지막 장치 기간이 끝났어요':'교체할 때가 됐어요')+(S.total?' · 전체 '+S.total+'개':'');
+$('t-p').hidden=!S.total;$('t-p').querySelector('i').style.width=S.total?Math.min(100,(t.n-1+Math.min(1,(dn-1)/(S.cycle+t.x)))/S.total*100)+'%':0;
+$('t-due').hidden=rem>0||!!last;$('t-duet').textContent=rem===0?'오늘 장치 바꾸는 날이에요':'교체일이 '+-rem+'일 지났어요';$('t-swap').textContent=t.n+1+'번으로 교체했어요';
+$('t-l').textContent=left>=0?'오늘 더 뺄 수 있어요':'오늘 목표를 넘겼어요';$('t-left').textContent=left>=0?dur(left):dur(-left)+' 초과';
+const s=o?Math.floor((n-o.s)/1e3):0;$('t-s').textContent=o?'빼고 있는 지 '+(s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60):'지금 끼고 있어요';
+$('shell').style.opacity=o?0:1;const f=budget()?Math.max(0,left)/budget()*14:0;
+teeth.forEach((e,i)=>{const q=Math.max(0,Math.min(1,f-i));e.style.fill=q?`color-mix(in srgb,var(--pink) ${Math.round(25+q*75)}%,var(--off))`:'var(--off)'});
+$('go').textContent=o?'다시 꼈어요':'지금 뺐어요';
+document.querySelectorAll('[data-ago]').forEach(b=>{const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
+$('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length};
+
+const drawLog=()=>{const n=Date.now(),a=logDay,b=add(a,1),r=day(a),L=S.outs.filter(o=>o.s<b&&(o.e??n)>a),pc=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100;
+$('v-log').innerHTML=`<div class="row"><button class="ico" data-d="-1" aria-label="이전 날" ${a<=S.since?'disabled':''}>‹</button><h1 style="font-size:23px">${mdw(a)}</h1><button class="ico" data-d="1" aria-label="다음 날" ${b>n?'disabled':''}>›</button></div>
+<div class="day">${L.map(o=>`<i style="left:${pc(o.s)}%;width:${pc(o.e??n)-pc(o.s)}%"></i>`).join('')}${b>n?`<u style="width:${100-pc(n)}%"></u>`:''}</div><div class="hrs num"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+<div class="big num"><div><span class="mut">착용</span><b>${dur(r.worn)}</b></div><div><span class="mut">뺀 시간</span><b>${dur(r.out)}</b></div></div>
+${L.length?L.map(o=>`<button class="li num" data-o="${S.outs.indexOf(o)}"><span>${o.s<a?'전날 ':''}${hm(o.s)} – ${o.e===null?'빼고 있는 중':(o.e>b?'다음 날 ':'')+hm(o.e)}</span><span class="mut">${dur((o.e??n)-o.s)} · 수정</span></button>`).join(''):'<p class="mut">이날은 뺀 기록이 없어요.</p>'}
+<button id="l-add" style="width:100%;margin-top:16px">빠뜨린 기록 추가</button>`};
+const drawWeek=()=>{const n=Date.now(),t=new Date(),m=add(d0(n),-((t.getDay()+6)%7)+wk*7),D=[...Array(7)].map((_,i)=>({t:add(m,i),...day(add(m,i))})),use=D.filter(x=>!x.none),full=use.filter(x=>x.done),sum=use.reduce((s,x)=>s+x.worn,0),avg=full.length?full.reduce((s,x)=>s+x.worn,0)/full.length:0,ok=full.filter(x=>x.ok).length;
+$('v-week').innerHTML=`<div class="row"><button class="ico" data-w="-1" aria-label="이전 주" ${m<=S.since?'disabled':''}>‹</button><h1 style="font-size:21px">${md(m)} – ${md(add(m,6))}</h1><button class="ico" data-w="1" aria-label="다음 주" ${wk>=0?'disabled':''}>›</button></div>
+<div class="big num"><div><span class="mut">${wk?'일주일 합계':'이번 주 합계'}</span><b>${dur(sum)}</b></div><div><span class="mut">하루 평균</span><b>${full.length?dur(avg):'내일부터'}</b></div></div>
+${D.map(x=>`<button class="wk num" data-go="${x.t}" ${x.none?'disabled':''}><span>${W[new Date(x.t).getDay()]}</span><span class="tr"><i class="${x.ok?'':'no'}" style="width:${x.none?0:x.worn/864e5*100}%"></i><u style="left:${S.goal/24*100}%"></u></span><span>${x.none?'–':dur(x.worn)+'<br><span class="mut">'+(x.done?x.ok?'달성':'부족':'진행 중')+'</span>'}</span></button>`).join('')}
+<p class="mut">세로선이 목표 ${S.goal}시간이에요.${full.length?` 끝난 ${full.length}일 중 ${ok}일 달성했어요.`:''} 평균은 끝난 날만 계산해요.</p>`};
+const drawTray=()=>{const n=Date.now(),t=tray(),due=add(d0(t.s),S.cycle+t.x),last=S.total&&t.n>=S.total,min=diff(t.s,n)+1;
+$('v-tray').innerHTML=`<h1 class="num">${t.n}번 장치${S.total?` <span class="mut">/ ${S.total}개</span>`:''}</h1><p>${md(t.s)}부터 · ${last?'종료 예정':'교체 예정'} <b>${mdw(due)}</b></p>
+<div class="row" style="margin-top:12px"><button id="y-less" style="flex:1" ${S.cycle+t.x<=1?'disabled':''}>하루 앞당기기</button><button id="y-more" style="flex:1">하루 더 끼기</button></div>
+<button class="pri" id="y-swap" style="width:100%;min-height:56px;margin-top:10px" ${last?'disabled':''}>${last?'마지막 장치예요':t.n+1+'번으로 교체했어요'}</button>
+<div class="row"><button class="txt" id="y-edit">번호·시작일 고치기</button><button class="txt" id="y-set">추가 장치 시작</button></div>
+<h2>장치별 기록</h2>${[...S.trays].reverse().map(x=>{const a=Math.max(x.s,S.since),b=x.e??n,r=b-a;return `<div class="li num"><span><b>${x.set>1?'추가 '+(x.set-1)+'차 · ':''}${x.n}번</b><br><span class="mut">${md(x.s)} – ${x.e?md(x.e):'지금'}</span></span><span style="text-align:right">${r>=864e5?dur((1-outIn(a,b)/r)*864e5)+'<br><span class="mut">하루 평균</span>':'<span class="mut">'+(x.e?'기록이 짧아요':'하루 지나면 평균이 나와요')+'</span>'}</span></div>`}).join('')}`};
+const render=()=>{document.documentElement.dataset.mode=S?.mode||'dark';const v=S?view:'setup';for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
+
+/* 창 */
+const dlg=$('dlg'),show=h=>{dlg.innerHTML=h.replace("<h2>","<h2 tabindex=\"-1\" autofocus style=\"outline:0\">");dlg.open||dlg.showModal();dlg.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dlg.close())};
+dlg.onclick=e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)dlg.close()};
+const nud=k=>`<div class="nudge">${[-10,-5,5,10].map(m=>`<button data-k="${k}" data-m="${m}">${m>0?'+':'−'}${Math.abs(m)}분</button>`).join('')}</div>`;
+const editOut=(o,base)=>{const n=Date.now(),isNew=!o,op=o&&o.e===null,s=o?o.s:base-15*MIN,e=o?(o.e??n):base;
+show(`<h2>${isNew?'빠뜨린 기록 추가':op?'빼고 있는 기록':'기록 수정'}</h2><label>뺀 시간<input type="datetime-local" id="e-s" value="${loc(s)}"></label>${nud('e-s')}<label>다시 낀 시간${op?' (아직 빼고 있으면 비워 두세요)':''}<input type="datetime-local" id="e-e" value="${op?'':loc(e)}"></label>${nud('e-e')}<p class="err" id="e-err" role="alert"></p><div class="act">${o?'<button id="e-del">삭제</button>':''}<button data-x>닫기</button><button class="pri" id="e-ok">저장</button></div>`);
+dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.k);i.value=loc((i.value?pd(i.value):Date.now())+b.dataset.m*MIN)});
+$('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
+if(o)$('e-del').onclick=()=>{dlg.close();change('삭제했어요',()=>S.outs.splice(S.outs.indexOf(o),1))}};
+const swap=()=>change(tray().n+1+'번으로 바꿨어요',()=>{const t=tray(),n=Date.now();t.e=n;S.trays.push({n:t.n+1,set:t.set,s:n,e:null,x:0})});
+const editTray=()=>{const t=tray(),pr=S.trays[S.trays.length-2];show(`<h2>번호·시작일 고치기</h2><label>장치 번호<input id="n-n" type="number" inputmode="numeric" min="1" value="${t.n}"></label><label>끼기 시작한 날<input id="n-d" type="date" value="${ymd(t.s)}"></label><p class="err" id="n-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="n-ok">저장</button></div>`);
+$('n-ok').onclick=()=>{const n=+$('n-n').value,v=$('n-d').value,s=v===ymd(t.s)?t.s:pd(v),er=!(Number.isInteger(n)&&n>0)?'번호를 확인해 주세요.':S.total&&n>S.total?'전체 '+S.total+'개보다 큰 번호예요.':!(s<=Date.now())?'날짜를 확인해 주세요.':pr&&s<=pr.s?'이전 장치를 끼기 시작한 날보다 늦어야 해요.':'';if(er){$('n-err').textContent=er;return}dlg.close();change('저장했어요',()=>{t.n=n;t.s=s;if(pr)pr.e=s})}};
+const newSet=()=>{show(`<h2>추가 장치 시작</h2><p class="mut">새로 받은 장치를 1번부터 다시 세요. 지금까지 기록은 그대로 남아요.</p><label>새 장치는 전체 몇 개예요? (모르면 비워 두세요)<input id="w-t" type="number" inputmode="numeric" min="1"></label><p class="err" id="w-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="w-ok">1번부터 시작</button></div>`);
+$('w-ok').onclick=()=>{const v=$('w-t').value,k=v?+v:null;if(k!==null&&!(Number.isInteger(k)&&k>0)){$('w-err').textContent='개수를 확인해 주세요.';return}dlg.close();change('추가 장치 1번을 시작했어요',()=>{const t=tray(),n=Date.now();t.e=n;S.total=k;S.trays.push({n:1,set:t.set+1,s:n,e:null,x:0})})}};
+const nums=(g,c,t,n)=>!(g>=1&&g<=23.5)?'목표는 1시간에서 23.5시간 사이로 넣어 주세요.':!(Number.isInteger(c)&&c>0)?'교체 주기를 확인해 주세요.':t!==null&&!(Number.isInteger(t)&&t>=n)?'전체 개수가 지금 번호보다 작아요.':'';
+const settings=()=>{show(`<h2>설정</h2><label>하루 착용 목표 (시간)<input id="g-g" type="number" inputmode="decimal" step="0.5" value="${S.goal}"></label><label>교체 주기 (일)<input id="g-c" type="number" inputmode="numeric" value="${S.cycle}"></label><label>전체 장치 개수<input id="g-t" type="number" inputmode="numeric" value="${S.total??''}"></label><p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>
+<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">${S.mode==='light'?'어둡게':'밝게'}<br>보기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div><p class="mut" id="g-msg">기록은 이 폰에만 저장돼요. 백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
+$('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
+$('g-m').onclick=()=>{S.mode=S.mode==='light'?'dark':'light';save();render();dlg.close()};
+$('g-b').onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
+$('g-r').onclick=restore};
+const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요.</p><textarea id="r-x" rows="5" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);
+$('r-ok').onclick=()=>{let o;try{o=JSON.parse($('r-x').value)}catch(e){}if(!valid(o)){$('r-err').textContent='백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';return}dlg.close();change('기록을 불러왔어요',()=>{S=o})}};
+
+$('s-date').value=ymd(Date.now());$('s-restore').onclick=restore;
+$('s-go').onclick=()=>{const n=+$('s-n').value,t=$('s-total').value?+$('s-total').value:null,c=+$('s-cycle').value,g=+$('s-goal').value,s=pd($('s-date').value),er=!(Number.isInteger(n)&&n>0)?'장치 번호를 확인해 주세요.':!(s<=Date.now())?'시작한 날을 확인해 주세요.':nums(g,c,t,n);if(er){$('s-err').textContent=er;return}
+hist=[];S={v:1,goal:g,cycle:c,total:t,mode:'dark',since:d0(Date.now()),outs:[],trays:[{n,set:1,s,e:null,x:0}]};view='today';save();render();scrollTo(0,0)};
+const flip=at=>{const o=open();o?change('꼈어요. '+dur(at-o.s)+' 뺐어요',()=>{o.e=at}):change('뺀 시간을 재고 있어요',()=>S.outs.push({s:at,e:null}))};
+$('go').onclick=()=>flip(Date.now());document.querySelectorAll('[data-ago]').forEach(b=>b.onclick=()=>flip(Date.now()-b.dataset.ago*MIN));
+$('t-man').onclick=()=>editOut(open(),Date.now());$('t-undo').onclick=undo;$('toast').children[1].onclick=undo;$('t-set').onclick=settings;$('t-swap').onclick=swap;
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='log')logDay=d0(Date.now());if(v==='week')wk=0;view=v;$('toast').hidden=true;render();scrollTo(0,0)};
+$('v-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){logDay=add(logDay,+b.dataset.d);render()}else if(b.dataset.o)editOut(S.outs[b.dataset.o]);else editOut(null,logDay===d0(Date.now())?Date.now():logDay+12.5*HR)};
+$('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log'}render()};
+$('v-tray').onclick=e=>{const f={'y-less':()=>change('하루 앞당겼어요',()=>tray().x--),'y-more':()=>change('하루 늘렸어요',()=>tray().x++),'y-swap':swap,'y-edit':editTray,'y-set':newSet}[e.target.id];f&&f()};
+addEventListener('storage',()=>{load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render()}});
+load();render();if(!S)save();setInterval(tick,1000);
+}
+</script><!--SW--></body></html>
