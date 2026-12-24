@@ -3,9 +3,9 @@
 작성일: 2026-12-24
 
 ## 지금 상태
-1차 버전 개발은 끝났고, 실제 아이폰 확인은 아직입니다.
+1차 버전 개발은 끝났습니다. GitHub Pages 켜기와 실제 아이폰 확인은 아직입니다.
 
-- 앱 주소: https://dyeric.github.io/aligner-tracker/ (GitHub Pages, `main`의 `docs/`)
+- 앱 주소(Pages를 켠 뒤): https://dyeric.github.io/Aligner-Tracker/ (GitHub Pages, `main`의 `docs/`)
 - `docs/`를 고쳐 `main`에 올리면 앱에 반영됩니다.
 
 ## 만드는 이유
@@ -20,7 +20,7 @@
 ## 요청받아 정해진 것
 - 기본은 다크 모드, 포인트 컬러는 핑크
 - 몇 번째 장치를 끼고 있는지 기록
-- 저장소는 `dyeric/aligner-tracker`, 앱 이름은 Aligner Tracker, 홈 화면 아이콘 밑에는 Aligner (`build.py`의 `NAME`, `SHORT`에서 변경). Invisalign은 Align Technology의 상표라 이름에는 쓰지 않고 설명에만 씀
+- 저장소는 `dyeric/Aligner-Tracker`, 앱 이름은 Aligner Tracker, 홈 화면 아이콘 밑에는 Aligner (`build.py`의 `NAME`, `SHORT`에서 변경). Invisalign은 Align Technology의 상표라 이름에는 쓰지 않고 설명에만 씀
 - 1분 미만은 초로 표시 (합산은 원래 초까지 함)
 - 공개 저장소, MIT 라이선스. 비밀 키와 개인 기록은 저장소에 올리지 않음
 - 앱 주소를 바꾸면 폰에 있는 기록이 따라가지 않으므로 지금 주소를 계속 씀
@@ -60,9 +60,10 @@ localStorage `aligner.v1`에 저장하고, 되돌리기 기록은 `aligner.v1.un
 - 못 함: 실제 아이폰 사파리, 홈 화면에 추가한 상태, 밝은 화면
 
 ## 다음 할 일
-1. 실제 아이폰에서 홈 화면에 추가해 확인하기
-2. 며칠 써 보고 불편한 점 고치기
-3. 2차: "아직 안 끼셨어요?"와 교체일 푸시 알림. 서버가 필요함
+1. 저장소 Settings > Pages에서 `main` 브랜치의 `/docs`를 선택해 띄우기
+2. 실제 아이폰에서 홈 화면에 추가해 확인하기
+3. 며칠 써 보고 불편한 점 고치기
+4. 2차: "아직 안 끼셨어요?"와 교체일 푸시 알림. 서버가 필요함
 
 ## 아직 정하지 않은 것
 - **2차 서버**: Supabase를 제안했지만 확정되지 않았습니다. 기록을 서버에 저장하면 로그인 여부도 정해야 합니다.

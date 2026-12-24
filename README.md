@@ -11,7 +11,7 @@ Invisalign 등 투명 교정 장치의 착용 시간과 장치 번호를 기록�
 `docs/`가 웹에 올라가는 폴더입니다. 직접 고치지 말고 `src/page.html`을 고친 뒤 빌드하세요.
 
 ## 아이폰에 설치하기
-1. 아이폰 사파리에서 https://dyeric.github.io/aligner-tracker/ 를 엽니다.
+1. 아이폰 사파리에서 https://dyeric.github.io/Aligner-Tracker/ 를 엽니다.
 2. 공유 > 홈 화면에 추가를 누릅니다.
 3. 홈 화면 아이콘으로 연 다음 장치 번호를 입력합니다. 사파리와 홈 화면 앱은 기록이 따로 저장됩니다.
 
