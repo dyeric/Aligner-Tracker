@@ -312,9 +312,9 @@ const row=(t,sub,right)=>`<div class="set"><span>${t}${sub}</span>${right}</div>
 const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',on?'':'로그인하면 폰을 바꿔도 기록이 남아요.'),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
 $('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=on?logout:login;if(acct())$('g-net').textContent=state()}
-if(on){$('g-pw').onclick=repass;return}
+if(on)$('g-pw').onclick=repass;else{
 $('g-b').onclick=async()=>{const x=toText(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
-$('g-r').onclick=restore};
+$('g-r').onclick=restore}};
 const restore=()=>{show(`<h2>백업 불러오기</h2><p class="mut">복사해 둔 백업을 붙여 넣으면 지금 기록을 대신해요. 글에서 날짜나 시각을 고친 뒤 불러와도 돼요.</p><textarea id="r-x" rows="8" aria-label="백업 내용"></textarea><p class="err" id="r-err" role="alert"></p><div class="act"><button data-x>닫기</button><button class="pri" id="r-ok">불러오기</button></div>`);
 $('r-ok').onclick=()=>{const x=$('r-x').value.trim();let o;if(x[0]==='{'){try{o=JSON.parse(x)}catch(e){}}else o=fromText($('r-x').value);if(!valid(o)){$('r-err').textContent=typeof o==='string'?o:'백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';return}dlg.close();change('기록을 불러왔어요',()=>{S=o})}};
 
