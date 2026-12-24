@@ -74,4 +74,29 @@ await w.clock.fastForward(60*864e5);await w.reload();await w.click('#go');await 
 // 15. 한 폰에서 다른 계정으로 바꾸면 앞사람 기록을 그냥 올리지 않는다
 const first=srv.rows[ID];await w.click('#t-set');await w.click('#g-c2');await w.click('#t-set');await w.click('#g-c2');await enter('new@example.com','temp-pass');await w.until(()=>w.isVisible('#h-n'));assert.equal(srv.rows.new,undefined);await w.screenshot({path:'shots/k7.png'});
 await w.click('#h-n');assert(await w.isVisible('#v-setup'));await w.start(1);await w.until(async()=>await w.sent()&&!!srv.rows.new);assert.equal(srv.rows.new.data.trays[0].n,1);assert.equal(srv.rows[ID],first)}
+// 16. 숨겨진 초기화: 제목을 7번 이어서 누르고 '초기화'를 입력해야 지워진다
+{const tap=async(x,n)=>{for(let i=0;i<n;i++)await x.click('dialog h2')},hid=async x=>{await x.click('#t-set');await tap(x,6);assert(await x.isHidden('#x-t'));await tap(x,1)},go=async(x,t)=>{await x.fill('#x-t',t);await x.click('#k-ok')},says=(x,t)=>x.until(async()=>(await x.textContent('#k-err')).includes(t)),keys=x=>x.evaluate(()=>Object.keys(localStorage).sort());
+srv.rows[UID]=null;const l=await phone();await l.start(5);
+await l.click('#t-set');await tap(l,4);await l.clock.runFor(1500);await tap(l,4);assert(await l.isHidden('#x-t'));await l.click('dialog [data-x]');
+await hid(l);assert.match(await l.textContent('dialog'),/이 폰의 기록만/);await go(l,'초기');await says(l,'똑같이');assert.equal((await l.st()).trays[0].n,5);await go(l,'초기화');assert(await l.isVisible('#v-setup'));assert.equal(await l.st(),null);await l.reload();assert(await l.isVisible('#v-setup'));assert.deepEqual(await keys(l),['aligner.v1.undo']);
+// 로그인한 폰 둘: 인터넷이 없으면 아무것도 지우지 않고, 되면 서버와 다른 폰도 비워진다
+await l.start(5);await l.click('#t-set');await l.click('#g-c2');await l.login();await l.synced();const m=await phone();await m.click('#s-cloud');await m.login();await m.synced();
+const was=srv.row;await hid(l);assert.match(await l.textContent('dialog'),/다른 기기도 함께/);assert.doesNotMatch(await l.textContent('dialog'),/백업/);await l.screenshot({path:'shots/r1.png'});srv.mode='off';await go(l,'초기화');await says(l,'끝내지 못했어요');assert.deepEqual(await l.st(),was.data);assert.equal(srv.row,was);srv.mode='ok';await l.click('#k-ok');await l.until(()=>l.isVisible('#v-setup'));
+assert(srv.row.data.reset&&!srv.row.data.outs);assert(srv.old.includes(was));assert.equal(await l.st(),null);assert.deepEqual([await l.inputValue('#s-n'),await l.inputValue('#s-date')],['1','2026-12-24']);await l.screenshot({path:'shots/r2.png'});
+await l.reload();await l.clock.runFor(3e3);await wait(200);assert(await l.isVisible('#v-setup'));assert(await l.isHidden('#cloud'));
+await m.reload();await m.until(()=>m.isVisible('#v-setup'));assert.equal(await m.st(),null);
+// 새로 시작하면 묻지 않고 이어서 저장되고, 다른 폰도 받아 온다
+await l.start(1);await l.synced();assert(await l.isHidden('#cloud'));await m.reload();await m.until(async()=>same(await m.st(),srv.row.data));
+// 저장하지 못한 기록이 있는 폰은 그냥 지우지 않고 물어본다
+for(const keepMine of[true,false]){srv.mode='off';await m.clock.runFor(60e3);await m.click('#go');await m.clock.runFor(3e3);await wait(100);const mine=await m.st();srv.mode='ok';await m.close();
+await hid(l);await go(l,'초기화');await l.until(()=>l.isVisible('#v-setup'));const n=await m.context().newPage();
+await n.goto(APP+'/');for(let i=0;i<200&&!await n.isVisible('#cloud');i++)await wait(50);assert.match(await n.textContent('#cloud'),/골라 주세요/);await n.click('#cloud button');assert.match(await n.textContent('dialog'),/초기화했어요/);await n.screenshot({path:'shots/r3.png'});
+const now=()=>n.evaluate(()=>JSON.parse(localStorage['aligner.v1']||'null'));assert.deepEqual(await now(),mine);await n.click(keepMine?'#h-l':'#h-n');
+if(keepMine){for(let i=0;i<200&&!same(srv.row.data,mine);i++)await wait(50);assert.deepEqual(srv.row.data,mine);await l.reload();await l.until(async()=>same(await l.st(),mine));
+await n.close();const z=await phone();await z.click('#s-cloud');await z.login();await z.synced();Object.assign(m,{close:()=>z.close(),context:()=>z.context(),click:(...a)=>z.click(...a),st:()=>z.st(),clock:z.clock})}
+else{assert(await n.isVisible('#v-setup'));assert.equal(await now(),null)}}
+// 초기화한 계정에 기록이 있는 새 폰이 로그인하면 그 기록을 올린다
+const y=await phone();await y.start(9);await y.click('#t-set');await y.click('#g-c2');await y.login();await y.synced();assert.equal(srv.row.data.trays[0].n,9);
+// 로그아웃한 채 폰만 비우고 새로 시작한 뒤 로그인하면, 서버에 남은 기록을 덮지 않고 물어본다
+await y.click('#t-set');await y.click('#g-c2');await hid(y);await go(y,'초기화');await y.start(2);const left=srv.row;await y.click('#t-set');await y.click('#g-c2');await y.login();await y.until(()=>y.isVisible('#h-s'));assert.equal(srv.row,left)}
 assert.deepEqual(er,[]);console.log('ok');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
