@@ -30,15 +30,15 @@ p.login=async(pw='pw')=>{await p.fill('#k-e','me@example.com');await p.fill('#k-
 p.synced=()=>p.until(async()=>await p.sent()&&srv.row&&same(srv.row.data,await p.st()));return p};
 
 // 1. 로그인 전: 지금처럼 폰에만 저장
-const p=await phone();await p.start(7);await p.click('#go');await p.clock.runFor(5*60e3);await p.click('#go');assert.equal(srv.row,null);const before=await p.st();assert.equal(before.outs.length,1);
+const p=await phone();await p.start(7);await p.click('#go');await p.clock.runFor(5*60e3);await p.click('#go');assert.equal(srv.row,null);assert.equal(await p.textContent('#t-c'),'이 폰에만 저장 중');await p.click('#t-c');assert.match(await p.textContent('dialog h2'),/로그인/);await p.click('dialog [data-x]');const before=await p.st();assert.equal(before.outs.length,1);
 // 2. 틀린 비밀번호, 이어서 로그인하면 기존 기록이 그대로 올라간다
 await p.click('#t-set');await p.screenshot({path:'shots/k1.png'});await p.click('#g-c2');await p.login('no');await p.until(async()=>/맞지 않아요/.test(await p.textContent('#k-err')));await p.screenshot({path:'shots/k2.png'});
 await p.login();await p.synced();assert.deepEqual(await p.st(),before);
-await p.click('#t-set');assert.match(await p.textContent('#g-net'),/서버에 저장돼 있어요/);await p.screenshot({path:'shots/k3.png'});await p.click('dialog [data-x]');
+await p.click('#t-set');assert.equal(await p.textContent('#t-c'),'서버에도 저장됨');assert.match(await p.textContent('#g-net'),/me@example.com 계정. 서버에 저장돼 있어요/);await p.screenshot({path:'shots/k3.png'});await p.click('dialog [data-x]');await p.evaluate(()=>document.querySelector('#toast').hidden=true);await p.screenshot({path:'shots/k9.png'});
 // 3. 바꾸면 곧 서버에 복사
 await p.click('#go');await p.synced();assert.equal(srv.row.rev,2);
 // 4. 인터넷이 없거나 서버가 고장 나도 기록되고, 돌아오면 올라간다
-for(const m of['off','500']){srv.mode=m;const r=srv.row.rev;await p.clock.runFor(60e3);await p.click('#go');await p.clock.runFor(3e3);await wait(100);assert.equal(srv.row.rev,r);assert(!(await p.sent()));srv.mode='ok';await p.synced();assert(srv.row.rev>r)}
+for(const m of['off','500']){srv.mode=m;const r=srv.row.rev;await p.clock.runFor(60e3);await p.click('#go');await p.clock.runFor(3e3);await wait(100);assert.equal(srv.row.rev,r);assert(!(await p.sent()));assert.equal(await p.textContent('#t-c'),'인터넷이 되면 서버에 저장');srv.mode='ok';await p.synced();assert(srv.row.rev>r)}
 // 5. 서버에는 저장됐는데 답을 못 받은 경우: 물어보지 않고 이어 간다
 srv.mode='lost';{const r=srv.row.rev;await p.clock.runFor(60e3);await p.click('#go');await p.until(()=>srv.row.rev>r);srv.mode='ok';await p.clock.runFor(60e3);await p.click('#go');await p.synced();assert(await p.isHidden('#cloud'))}
 // 6. 접속 토큰이 지나면 스스로 새로 받고, 로그인이 완전히 풀리면 폰에 계속 기록하며 알려 준다
@@ -60,7 +60,7 @@ const z=await phone();await z.start(3);const zs=await z.st(),r0=srv.row;await z.
 // 11. 빈 서버나 잘못된 서버 기록이 폰 기록을 지우지 않는다
 srv.row=null;await z.reload();await z.synced();assert.deepEqual(await z.st(),zs);srv.row={rev:99,data:{v:2}};await z.reload();await z.clock.runFor(2e3);await wait(200);assert.deepEqual(await z.st(),zs);assert.deepEqual(srv.row.data,{v:2});
 // 12. 로그아웃해도 폰 기록은 남는다
-await z.click('#t-set');await z.click('#g-c2');assert.equal(await z.evaluate(()=>localStorage['aligner.v1.auth']??null),null);assert.deepEqual(await z.st(),zs);await z.reload();assert.match(await z.textContent('#t-n'),/3번/);
+await z.click('#t-set');await z.click('#g-c2');assert.equal(await z.evaluate(()=>localStorage['aligner.v1.auth']??null),null);assert.deepEqual(await z.st(),zs);await z.reload();assert.match(await z.textContent('#t-n'),/3번/);assert.equal(await z.textContent('#t-c'),'이 폰에만 저장 중');await z.screenshot({path:'shots/k10.png'});
 // 13. 운영자가 만들어 준 계정으로 로그인하면 자기 기록만 저장되고, 비밀번호를 바꿀 수 있다
 {const w=await phone(),mail='friend@example.com',ID='friend',mineRow=srv.row={rev:7,data:zs};users[mail]=['temp-pass',ID];users['new@example.com']=['temp-pass','new'];
 const enter=async(e,a)=>{await w.fill('#k-e',e);await w.fill('#k-p',a);await w.click('#k-ok')},says=t=>w.until(async()=>(await w.textContent('#k-err')).includes(t));

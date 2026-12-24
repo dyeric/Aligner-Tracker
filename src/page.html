@@ -19,6 +19,7 @@ button{min-height:44px;border:0;border-radius:14px;background:var(--card);paddin
 button:disabled{opacity:.35}button:active:not(:disabled){opacity:.7}
 :focus-visible{outline:2px solid var(--pt);outline-offset:2px}
 .pri{background:var(--pink);color:var(--on);font-weight:700}.txt{background:none;padding:8px 4px;color:var(--mut)}
+#t-c{display:flex;align-items:center;gap:7px;padding:0 8px 0 1px;margin:-6px 0 -8px;font-size:14px}#t-c i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut);flex:none}#t-c.on i{background:var(--pink);border-color:var(--pink)}
 .ico{width:44px;padding:0;font-size:20px;flex:none}
 input,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;-webkit-appearance:none;appearance:none}
 label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;display:block}
@@ -69,7 +70,7 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <button class="txt" id="s-cloud" style="width:100%" hidden>로그인하고 기록 불러오기</button>
 </section>
 <section id="v-today" hidden>
-  <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div><button class="txt" id="t-c" hidden><i></i><span></span></button></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <div id="t-p" style="margin-top:10px"><div class="bar"><i></i></div></div>
   <div class="due" id="t-due" hidden><b id="t-duet"></b><button id="t-swap"></button></div>
   <div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div>
@@ -204,8 +205,11 @@ if(m.tried&&c===canon(JSON.parse(m.tried))){done(uid,row.rev,m.tried);continue}
 pend={uid,row};net='ask';return}};
 const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}};
 const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?[pend&&!pend.row?'이 폰의 기록을 이 계정으로 가져올지 골라 주세요.':'폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
-b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();const g=$('g-net');if(g)g.textContent=state()};
-const state=()=>{const a=acct();if(!a)return'';const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장돼 있어요. '+w};
+b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();const g=$('g-net');if(g)g.textContent=state();
+/* 오늘 화면의 작은 표시: 폰에만 있는지, 서버에도 있는지 */
+const c=$('t-c'),ok=!!a&&!a.dead&&!unsent()&&!['ask','bad','login'].includes(net);c.hidden=!(SB&&KEY);c.className=ok?'txt on':'txt';c.children[1].textContent=!a?'이 폰에만 저장 중':ok?'서버에도 저장됨':a.dead||['ask','bad','login'].includes(net)?'서버 저장 멈춤':net==='off'?'인터넷이 되면 서버에 저장':'서버에 저장하는 중'};
+const state=()=>{const a=acct();return a?a.email+' 계정. '+saved(a):''};
+const saved=a=>{const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장돼 있어요. '+w};
 /* 가입 화면은 없다. 계정은 운영자가 Supabase에서 만들어 주고, 받은 사람이 여기서 비밀번호를 바꾼다 */
 const pw=(id,label,use)=>`<label>${label}<input id="${id}" type="password" autocomplete="${use}-password" ${use==='new'?'minlength="8"':''} required></label>`;
 const form=(title,note,fields,ok,send)=>{show(`<h2>${title}</h2><p class="mut">${note}</p><form id="k-f">${fields}<p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" data-x>닫기</button><button class="pri" id="k-ok">${ok}</button></div></form>`);
@@ -256,7 +260,7 @@ const bg=c=>put(c===BASE.dark.bg?{mode:'dark',bg:null}:c===BASE.light.bg?{mode:'
 dlg.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>bg(b.dataset.bg));dlg.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>put({pt:b.dataset.pt}));
 $('c-bg').oninput=e=>bg(e.target.value);$('c-pt').oninput=e=>put({pt:e.target.value});$('c-0').onclick=()=>put({mode:'dark',bg:null,pt:null});mark()};
 const settings=()=>{show(`<h2>설정</h2><label>하루 착용 목표 (시간)<input id="g-g" type="number" inputmode="decimal" step="0.5" value="${S.goal}"></label><label>교체 주기 (일)<input id="g-c" type="number" inputmode="numeric" value="${S.cycle}"></label><label>전체 장치 개수<input id="g-t" type="number" inputmode="numeric" value="${S.total??''}"></label><p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>
-<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div>${SB&&KEY?`<div class="row" style="margin-top:12px"><span class="mut" id="g-net">${auth()?'':'로그인하면 서버에도 저장해요.'}</span><button id="g-c2" style="flex:none">${auth()?'로그아웃':'로그인'}</button></div>${auth()?'<button class="txt" id="g-pw" style="background:none">비밀번호 바꾸기</button>':''}`:''}<p class="mut" id="g-msg">${auth()?'':'기록은 이 폰에만 저장돼요. '}백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
+<h2 style="margin-top:22px">화면과 백업</h2><div class="trip"><button id="g-m">화면 색<br>바꾸기</button><button id="g-b">백업<br>복사</button><button id="g-r">백업<br>불러오기</button></div>${SB&&KEY?`<div class="row" style="margin-top:12px"><span class="mut" id="g-net" style="overflow-wrap:anywhere">${auth()?'':'로그인하면 서버에도 저장해요.'}</span><button id="g-c2" style="flex:none">${auth()?'로그아웃':'로그인'}</button></div>${auth()?'<button class="txt" id="g-pw" style="background:none">비밀번호 바꾸기</button>':''}`:''}<p class="mut" id="g-msg">${auth()?'':'기록은 이 폰에만 저장돼요. '}백업을 복사해 메모장에 가끔 붙여 두세요.</p><textarea id="g-x" rows="3" readonly hidden aria-label="백업 내용"></textarea>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
 $('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=auth()?logout:login;if($('g-pw'))$('g-pw').onclick=repass;if(acct())$('g-net').textContent=state()}
 $('g-b').onclick=async()=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);$('g-msg').textContent='복사했어요. 메모장에 붙여 두세요.'}catch(e){$('g-x').hidden=false;$('g-x').value=x;$('g-x').select();$('g-msg').textContent='아래 내용을 길게 눌러 복사해 주세요.'}};
@@ -275,7 +279,7 @@ $('v-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.data
 $('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log'}render()};
 $('v-tray').onclick=e=>{const f={'y-less':()=>change('하루 앞당겼어요',()=>tray().x--),'y-more':()=>change('하루 늘렸어요',()=>tray().x++),'y-swap':swap,'y-edit':editTray,'y-set':newSet}[e.target.id];f&&f()};
 addEventListener('storage',()=>{load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else if(unsent())sync()});
-addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
+addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;$('t-c').onclick=()=>acct()?settings():login();
 load();render();if(!S)save();setInterval(tick,1000);sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><!--SW--></body></html>
