@@ -34,6 +34,8 @@ label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;disp
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:4px 12px calc(env(safe-area-inset-bottom) + 4px);z-index:2}
 nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:none;color:var(--mut);min-height:52px}nav button[aria-current=page]{color:var(--pink);font-weight:700}
 .day{position:relative;height:46px;border-radius:12px;background:var(--off);overflow:hidden;margin-top:14px}.day i{position:absolute;inset-block:0;background:var(--pink);min-width:3px}.day u{position:absolute;inset-block:0;right:0;background:var(--bg);opacity:.72}
+.mk{position:relative;height:28px;margin-top:14px}.mk+.day{margin-top:0}.mk b{position:absolute;bottom:5px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;font-size:13px;line-height:1.4;white-space:nowrap}.day s{position:absolute;inset-block:0;width:4px;margin-left:-2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.chg b b{background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 8px;white-space:nowrap}
 .hrs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
 .li{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px;text-align:left}
 .wk{display:grid;grid-template-columns:26px minmax(0,1fr) 104px;gap:10px;align-items:center;min-height:44px;width:100%;background:none;padding:0;text-align:left}
@@ -122,11 +124,15 @@ $('go').textContent=o?'다시 꼈어요':'지금 뺐어요';
 document.querySelectorAll('[data-ago]').forEach(b=>{const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
 $('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length};
 
-const drawLog=()=>{const n=Date.now(),a=logDay,b=add(a,1),r=day(a),L=S.outs.filter(o=>o.s<b&&(o.e??n)>a),pc=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100;
+/* 장치 교체: 날짜만 고친 교체는 0시로 저장되므로 시각을 보여주지 않는다 */
+const tn=(x,y)=>(x.set>1&&x.set!==y?.set?'추가 '+(x.set-1)+'차 ':'')+x.n+'번';
+const swaps=(a,b)=>S.trays.map((t,i)=>({t,p:S.trays[i-1]})).filter(x=>x.p&&x.t.s>=a&&x.t.s<b).map(({t,p})=>({s:t.s,at:t.s!==d0(t.s),from:tn(p,t),to:tn(t,p)}));
+const drawLog=()=>{const n=Date.now(),a=logDay,b=add(a,1),r=day(a),L=S.outs.filter(o=>o.s<b&&(o.e??n)>a),pc=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100,X=swaps(a,b),M=X.filter(x=>x.at),
+rows=[...L.map(o=>({s:o.s,h:`<button class="li num" data-o="${S.outs.indexOf(o)}"><span>${o.s<a?'전날 ':''}${hm(o.s)} – ${o.e===null?'빼고 있는 중':(o.e>b?'다음 날 ':'')+hm(o.e)}</span><span class="mut">${dur((o.e??n)-o.s)} · 수정</span></button>`})),...X.map(x=>({s:x.s,h:`<div class="li num chg"><span>${x.at?hm(x.s)+' ':''}<b>장치 교체</b></span><b>${x.from} → <b>${x.to}</b></b></div>`}))].sort((x,y)=>x.s-y.s);
 $('v-log').innerHTML=`<div class="row"><button class="ico" data-d="-1" aria-label="이전 날" ${a<=S.since?'disabled':''}>‹</button><h1 style="font-size:23px">${mdw(a)}</h1><button class="ico" data-d="1" aria-label="다음 날" ${b>n?'disabled':''}>›</button></div>
-<div class="day">${L.map(o=>`<i style="left:${pc(o.s)}%;width:${pc(o.e??n)-pc(o.s)}%"></i>`).join('')}${b>n?`<u style="width:${100-pc(n)}%"></u>`:''}</div><div class="hrs num"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+${M.length?`<div class="mk num" aria-hidden="true">${M.map((x,i)=>M[i+1]&&pc(M[i+1].s)-pc(x.s)<24?'':`<b style="left:clamp(${x.to.length>4?54:24}px,${pc(x.s)}%,100% - ${x.to.length>4?54:24}px)">${x.to}</b>`).join('')}</div>`:''}<div class="day">${L.map(o=>`<i style="left:${pc(o.s)}%;width:${pc(o.e??n)-pc(o.s)}%"></i>`).join('')}${b>n?`<u style="width:${100-pc(n)}%"></u>`:''}${M.map(x=>`<s style="left:clamp(2px,${pc(x.s)}%,100% - 2px)"></s>`).join('')}</div><div class="hrs num"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
 <div class="big num"><div><span class="mut">착용</span><b>${dur(r.worn)}</b></div><div><span class="mut">뺀 시간</span><b>${dur(r.out)}</b></div></div>
-${L.length?L.map(o=>`<button class="li num" data-o="${S.outs.indexOf(o)}"><span>${o.s<a?'전날 ':''}${hm(o.s)} – ${o.e===null?'빼고 있는 중':(o.e>b?'다음 날 ':'')+hm(o.e)}</span><span class="mut">${dur((o.e??n)-o.s)} · 수정</span></button>`).join(''):'<p class="mut">이날은 뺀 기록이 없어요.</p>'}
+${rows.map(x=>x.h).join('')}${L.length?'':'<p class="mut">이날은 뺀 기록이 없어요.</p>'}
 <button id="l-add" style="width:100%;margin-top:16px">빠뜨린 기록 추가</button>`};
 const drawWeek=()=>{const n=Date.now(),t=new Date(),m=add(d0(n),-((t.getDay()+6)%7)+wk*7),D=[...Array(7)].map((_,i)=>({t:add(m,i),...day(add(m,i))})),use=D.filter(x=>!x.none),full=use.filter(x=>x.done),sum=use.reduce((s,x)=>s+x.worn,0),avg=full.length?full.reduce((s,x)=>s+x.worn,0)/full.length:0,ok=full.filter(x=>x.ok).length;
 $('v-week').innerHTML=`<div class="row"><button class="ico" data-w="-1" aria-label="이전 주" ${m<=S.since?'disabled':''}>‹</button><h1 style="font-size:21px">${md(m)} – ${md(add(m,6))}</h1><button class="ico" data-w="1" aria-label="다음 주" ${wk>=0?'disabled':''}>›</button></div>
