@@ -27,6 +27,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 [hidden]{display:none!important}
 .bar{height:8px;border-radius:4px;background:var(--off);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
 .cum{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px}.cum .row{align-items:baseline}.cum .bar{display:flex;margin:8px 0 6px}.cum .bar .est{opacity:.45}
+.now{margin-top:12px}.now b{display:block;font-size:clamp(22px,7vw,28px);line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
 .arch{position:relative;margin:10px auto 0;max-width:370px}.arch svg{display:block;width:100%}
 .mid{position:absolute;inset:38% 19% auto;text-align:center}
 .mid b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
@@ -83,6 +84,7 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div><button class="txt" id="t-c" hidden><i></i><span></span></button></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <div id="t-p" style="margin-top:10px"><div class="bar"><i></i></div></div>
   <div class="due" id="t-due" hidden><b id="t-duet"></b><button id="t-swap"></button></div>
+  <div class="now num"><div class="row mut"><span id="t-suml"></span><span id="t-sumr"></span></div><b id="t-sumv"></b></div>
   <div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div>
   <button class="pri" id="go"></button>
   <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div>
@@ -135,6 +137,8 @@ const tick=()=>{if(!S||view!=='today')return;const n=Date.now(),o=open(),d=day(n
 $('t-n').textContent=t.n+'번 장치';$('t-d').textContent=dn+'일째 · '+(rem>0?(last?'끝나기까지 ':'교체까지 ')+rem+'일':last?'마지막 장치 기간이 끝났어요':'교체할 때가 됐어요')+(S.total?' · 전체 '+S.total+'개':'');
 $('t-p').hidden=!S.total;$('t-p').querySelector('i').style.width=S.total?Math.min(100,(t.n-1+Math.min(1,(dn-1)/(S.cycle+t.x)))/S.total*100)+'%':0;
 $('t-due').hidden=rem>0||!!last;$('t-duet').textContent=rem===0?'오늘 장치 바꾸는 날이에요':'교체일이 '+-rem+'일 지났어요';$('t-swap').textContent=t.n+1+'번으로 교체했어요';
+const c=total(t),all=Math.floor((c.est+c.rec)/1e3);
+$('t-suml').textContent='이 장치 누적'+(o?' · 멈춤':'');$('t-sumv').textContent=(c.guess?'약 ':'')+Math.floor(all/3600)+'시간 '+p2(Math.floor(all/60)%60)+'분 '+p2(all%60)+'초';$('t-sumr').textContent=TARGET/HR+'시간'+(c.left<=0?' 목표 달성':'까지 '+dur(c.left));
 $('t-l').textContent=left>=0?'오늘 더 뺄 수 있어요':'오늘 목표를 넘겼어요';$('t-left').textContent=left>=0?dur(left):dur(-left)+' 초과';
 const s=o?Math.floor((n-o.s)/1e3):0;$('t-s').textContent=o?'빼고 있는 지 '+(s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60):'지금 끼고 있어요';
 $('shell').style.opacity=o?0:1;const f=budget()?Math.max(0,left)/budget()*14:0;
