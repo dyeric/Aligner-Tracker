@@ -14,7 +14,7 @@ await p.fill('#s-first','2026-11-29');await p.screenshot({path:'shots/i1.png',fu
 let s=await p.st();assert.deepEqual(s.trays.map(t=>[t.n,t.s,t.e]),[[1,at('2026-11-29'),at('2026-12-06')],[2,at('2026-12-06'),at('2026-12-14')],[3,at('2026-12-14'),at('2026-12-21')],[4,at('2026-12-21'),null]]);assert.equal(s.trays[3].w,65.5*HR);assert.equal(s.since,at('2026-12-24'));
 assert.match(await p.T('#t-d'),/4일째 · 교체까지 4일/);
 // 직접 넣은 65시간 30분 + 오늘 0시부터 9시간. 어림이 아니므로 "약"이 없다
-await p.click('[data-v=tray]');assert.match(await p.row(4).textContent(),/지금74시간 30분.*75시간 30분 남음.*3일은 직접 넣은 시간/);
+await p.click('[data-v=tray]');assert.match(await p.row(4).textContent(),/지금74시간 30분.*75시간 30분 남음.*3일은 직접 넣은 합계/);
 assert.match(await p.row(3).textContent(),/약 154시간하루 22시간으로 어림눌러서 고치기$/);assert.equal(await p.locator('#y-old').count(),0);
 await p.screenshot({path:'shots/i2.png',fullPage:true});
 
@@ -44,4 +44,23 @@ await put({...old,trays:[{...old.trays[0],w:'<b>'}]});assert.match(await q.T('#r
 await q.click('[data-v=tray]');await q.click('#y-old');await q.click('#o-ok');assert.equal((await q.st()).trays.length,7);assert.equal((await q.st()).trays[0].s,at('2026-11-07'));
 // 7. 아무것도 넣지 않으면 지금처럼 시작한다
 const z=await phone();await z.fill('#s-n','2');await z.click('#s-go');assert.deepEqual((await z.st()).trays,[{n:2,set:1,s:at('2026-12-24'),e:null,x:0}]);
+// 8. 앱을 쓰기 전 날짜를 채운다: 주간에서 날짜를 눌러 뺀 시각과 낀 시각을 넣고 다음 날로 이어 간다
+const f=await phone();await f.fill('#s-n','2');await f.fill('#s-date','2026-12-21');await f.click('#s-old summary');await f.fill('#s-w','65.5');await f.fill('#s-first','2026-12-14');await f.click('#s-go');
+const day=async(i,x,y)=>{const l=f.locator('#f-l .fr').nth(i).locator('input');await l.nth(0).fill(x);await l.nth(1).fill(y)};
+await f.click('[data-v=week]');assert.equal(await f.locator('.wk',{hasText:'채우기'}).count(),3);await f.screenshot({path:'shots/d1.png'});await f.click(`[data-go="${at('2026-12-21')}"]`);assert.match(await f.T('#v-log'),/아직 채우지 않은 날/);await f.screenshot({path:'shots/d2.png'});
+await f.click('#l-fill');await f.click('#f-ok');assert.match(await f.T('#f-err'),/뺀 시각을 넣어/);await day(0,'08:00','');await f.click('#f-ok');assert.match(await f.T('#f-err'),/모두/);await day(0,'08:00','07:30');await f.click('#f-ok');assert.match(await f.T('#f-err'),/12시간/);
+await day(0,'08:00','08:40');await day(1,'08:30','09:00');await f.click('#f-ok');assert.match(await f.T('#f-err'),/겹쳐요/);await day(1,'12:10','13:00');await day(2,'23:30','00:30');assert.equal(await f.T('#f-sum'),'뺀 시간 2시간 · 착용 22시간');await f.screenshot({path:'shots/d3.png'});await f.click('#f-next');
+assert.match(await f.T('dialog h2'),/12월 22일/);await f.click('dialog [data-x]');assert.match(await f.T('#v-log'),/아직 채우지 않은 날.*전날 23:30 – 00:30/s);
+s=await f.st();assert.deepEqual(s.days,[at('2026-12-21')]);assert.equal(s.outs.length,3);
+// 합계 65시간 30분 안에 채운 날 22시간이 들어 있으므로 누적은 그대로다. 나머지 날까지 채우면 합계 대신 기록을 쓴다
+await f.click('[data-v=tray]');assert.match(await f.row(2).textContent(),/지금74시간 30분.*채우지 않은 2일은 직접 넣은 합계/);
+await f.click('#y-edit');await f.click('#n-days');assert.match(await f.T('#v-log h1'),/12월 22일/);await f.click('#l-full');assert.match(await f.T('.big'),/착용23시간 30분/);
+await f.click('[data-d="1"]');await f.click('#l-fill');assert.equal(await f.locator('#f-next').count(),0);await day(0,'12:00','15:00');await f.click('#f-ok');
+await f.click('[data-v=tray]');assert.match(await f.row(2).textContent(),/지금75시간 30분하루 평균 22시간 22분74시간 30분 남음$/);
+// 이전 장치도 채운 날만 기록으로 바뀌고 나머지는 어림한다
+await f.row(1).click();await f.screenshot({path:'shots/d4.png'});await f.click('#n-days');assert.match(await f.T('#v-log h1'),/12월 14일/);await f.click('#l-fill');await day(0,'12:00','16:00');await f.click('#f-ok');await f.click('[data-v=tray]');assert.match(await f.row(1).textContent(),/약 152시간하루 평균 20시간눌러서 고치기채우지 않은 6일은 하루 22시간씩/);await f.screenshot({path:'shots/d5.png'});
+// 주간 합계, 고치기, 비우기, 되돌리기, 다시 열기
+await f.click('[data-v=week]');assert.match(await f.T('#v-week'),/76시간 30분|75시간 30분/);await f.screenshot({path:'shots/d6.png'});await f.click(`[data-go="${at('2026-12-21')}"]`);await f.screenshot({path:'shots/d7.png'});
+await f.click('[data-o] >> nth=0');await f.fill('#e-e','2026-12-21T08:50');await f.click('#e-ok');await f.click('#l-fill');assert.equal(await f.locator('#f-l .fr').count(),3);await f.click('#f-l .fr:nth-child(1) button');await f.click('#f-ok');s=await f.st();await f.click('#l-fill');await f.click('#f-del');assert(!(await f.st()).days.includes(at('2026-12-21')));assert.match(await f.T('#v-log'),/아직 채우지/);await f.click('#toast button');assert.deepEqual(await f.st(),s);await f.reload();assert.deepEqual(await f.st(),s);
+assert(await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 assert.deepEqual(er,[]);console.log('ok');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});
