@@ -44,6 +44,15 @@ await p.click('#t-set');await p.click('#g-m');await p.fill('#c-bg','#f3c9d6');aw
 await p.click('#t-set');await p.click('#g-r');await p.fill('#r-x',JSON.stringify({...JSON.parse(bk),bg:'red;}<b>',pt:5}));await p.click('#r-ok');assert.equal(await css('bg'),'#0e0b0d');
 await p.click('#t-set');await p.click('#g-m');await p.click('#c-0');await p.click('dialog [data-x]');s=await st();assert(!('bg'in s)&&!('pt'in s)&&s.mode==='dark');assert.equal(await css('pink'),'#ff4f93');
 await p.click('#t-set');await p.click('#g-r');await p.fill('#r-x',bk);await p.click('#r-ok');assert.deepEqual(await st(),JSON.parse(bk))}
+// 되돌리기: 지금 화면에서 한 일만. 화면을 옮기거나 앱을 내리거나 다시 열면 사라지고, 기록은 그대로다
+{const can=()=>p.isEnabled('#t-undo'),bye=()=>p.evaluate(()=>{for(const h of[true,false]){Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}}),gone=async s=>{assert(!await can());assert(await p.isHidden('#toast'));assert.deepEqual(await st(),s)};
+await p.click('[data-v=log]');await p.click('[data-v=today]');const s0=await st();assert(!await can());
+await p.click('#go');await p.clock.runFor(9e3);const s1=await st();assert(await p.isHidden('#toast'));assert(await can());await p.click('#t-undo');assert.deepEqual(await st(),s0);assert(!await can());
+await p.click('#go');await p.click('[data-v=today]');assert(await can());await p.screenshot({path:'shots/u1.png'});await p.click('[data-v=log]');assert(await p.isHidden('#toast'));await p.click('[data-v=today]');await gone(await st());assert.equal((await st()).outs.length,s1.outs.length);await p.screenshot({path:'shots/u2.png'});
+await p.clock.runFor(2e3);await p.click('#go');assert(await can());let s=await st();await bye();await gone(s);
+await p.click('[data-v=tray]');await p.click('#y-more');s=await st();await bye();await gone(s);await p.click('#y-less');await p.click('#toast button');assert.deepEqual(await st(),s);
+await p.click('[data-v=today]');await p.click('#go');s=await st();await p.evaluate(()=>localStorage['aligner.v1.undo']='["{}"]');await p.reload();await gone(s);assert.equal(await p.evaluate(()=>localStorage['aligner.v1.undo']),undefined);
+await p.click('#t-set');await p.click('#g-r');await p.fill('#r-x',bk);await p.click('#r-ok');assert.deepEqual(await st(),JSON.parse(bk))}
 await p.click('[data-v=tray]');assert.match(await T('.cum'),/8번.*16[78]시간.*목표 달성$/);await p.screenshot({path:'shots/s9.png',fullPage:true});
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();srv.close();srv.closeAllConnections();await p.reload();assert.match(await T('#t-n'),/8번/);
