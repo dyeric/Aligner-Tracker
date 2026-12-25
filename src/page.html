@@ -55,7 +55,7 @@ dialog{width:min(440px,100%);max-width:100%;margin:auto auto 0;border:0;border-r
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog button{background:var(--off)}dialog .pri{background:var(--pink)}
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}.fr input{text-align:center;padding:9px 6px}dialog .fr button{background:none;color:var(--mut)}
-.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
+.how{margin:10px 0;padding-left:1.4em}.how li{margin:6px 0}.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
 dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line),0 -8px 40px #0006}
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}dialog .sw button{padding:0;border:1px solid var(--mut);background:var(--c)}.sw button[aria-pressed=true],.pick.on input{outline:3px solid var(--ink);outline-offset:2px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0}.pick input{width:64px;min-height:44px;margin:0;padding:4px;flex:none;cursor:pointer}.pick input::-webkit-color-swatch-wrapper{padding:0}.pick input::-webkit-color-swatch{border:0;border-radius:8px}
@@ -251,7 +251,7 @@ const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead|
 b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();$('s-restore').hidden=!!auth();const g=$('g-net');if(g)g.textContent=state()};
 const state=()=>{const a=acct();return a?a.email+'\n'+saved(a):'이 폰에만 저장 중이에요. 로그인하면 폰을 바꿔도 기록이 남아요.'};
 const saved=a=>{const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장됨'+(at?' · '+md(at)+' '+hm(at):'')};
-/* 가입 화면은 없다. 계정은 운영자가 Supabase에서 만들어 주고, 받은 사람이 여기서 비밀번호를 바꾼다 */
+/* 스스로 가입하는 화면은 없다. 운영자가 Supabase에서 초대하거나 계정을 만들어 준다 */
 const pw=(id,label,use)=>`<label>${label}<input id="${id}" type="password" autocomplete="${use}-password" ${use==='new'?'minlength="8"':''} required></label>`;
 const form=(title,note,fields,ok,send)=>{show(`<h2>${title}</h2><p class="mut">${note}</p><form id="k-f">${fields}<p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" data-x>닫기</button><button class="pri" id="k-ok">${ok}</button></div></form>`);
 $('k-f').onsubmit=async e=>{e.preventDefault();const b=$('k-ok');b.disabled=true;$('k-err').textContent='';let er;try{er=await send(()=>b.isConnected)}catch(e){er='서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'}if(er&&b.isConnected){$('k-err').textContent=er;b.disabled=false}}};
@@ -265,6 +265,28 @@ const repass=()=>{const a=auth();if(!a)return;form('비밀번호 바꾸기','비
 const r=await signIn(a.email,old);if(r.s!==200||!r.j?.access_token)return r.j?.error_code==='invalid_credentials'?'지금 비밀번호가 맞지 않아요.':why(r,'바꾸지 못했어요.');
 if(auth()?.uid!==a.uid)return;keep(r.j,a.email);const u=await http('/auth/v1/user','PUT',{password,current_password:old},r.j.access_token),c=u.j?.error_code;
 if(u.s!==200)return c==='same_password'?'지금과 다른 비밀번호로 정해 주세요.':c==='weak_password'?'더 어려운 비밀번호로 정해 주세요.':why(u,'바꾸지 못했어요.');if(live())dlg.close();toast('비밀번호를 바꿨어요',1)});$('k-u').value=a.email};
+/* 초대 메일의 링크(#invite=...)로 들어오면 비밀번호를 정하고 가입을 마친다. 메일 검사 프로그램이 링크를 먼저 열어도 초대가 쓰이지 않게, 버튼을 누를 때만 서버에 확인한다.
+   Supabase 기본 메일의 링크는 이미 확인을 마치고 #access_token=...&type=invite로 들어온다. 초대 정보는 이 탭에만 두고 주소에서는 지운다 */
+const J='aligner.v1.invite',inv=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(J));v?sessionStorage.setItem(J,JSON.stringify(v)):sessionStorage.removeItem(J)}catch(e){}return null};
+const OLD='초대 링크가 만료됐거나 이미 쓰였어요. 초대한 분에게 새 초대 메일을 부탁해 주세요. 비밀번호를 이미 정했다면 로그인하면 돼요.';
+const invite=()=>{if(!(SB&&KEY))return;const h=new URLSearchParams(location.hash.slice(1)),hash=h.get('invite'),at=h.get('type')==='invite'&&h.get('access_token'),bad=h.get('error_code')||h.get('error');let v=null;
+if(hash||at||bad){history.replaceState(null,'',location.pathname+location.search);inv(v=hash?{hash,email:h.get('email')||''}:at?{ses:{access_token:at,refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600},email:''}:null)}
+if(bad){show(`<h2>초대 링크를 열 수 없어요</h2><p class="mut">${OLD}</p><div class="act"><button data-x>닫기</button><button class="pri" id="i-in">로그인</button></div>`);$('i-in').onclick=login;return}
+v=v||inv();if(!v)return;
+form('비밀번호 정하기','초대받은 계정에서 쓸 비밀번호를 정하면 가입이 끝나요. 잊으면 앱에서 다시 찾을 수 없으니 비밀번호 앱에 저장해 두세요.</p><p class="mut">저장한 기록은 다른 사용자가 볼 수 없지만, 서버를 관리하는 앱 운영자는 볼 수 있어요.','<label id="i-l">이메일<input id="i-e" type="email" autocomplete="username" readonly></label>'+pw('k-n','비밀번호 (8자 이상)','new')+pw('k-n2','비밀번호 한 번 더','new'),'가입 마치기',async live=>{const password=$('k-n').value;if(password!==$('k-n2').value)return'비밀번호가 서로 달라요.';
+if(!v.ses){const r=await http('/auth/v1/verify','POST',{type:'invite',token_hash:v.hash});if(r.s!==200||!r.j?.access_token){if(r.j?.error_code==='otp_expired'){inv(null);return OLD}return why(r,'초대를 확인하지 못했어요.')}
+/* 링크는 한 번만 쓸 수 있어서, 비밀번호를 정하기 전에 끊기면 이 로그인으로 이어서 한다 */
+v={ses:r.j,email:r.j.user.email};inv(v)}
+const u=await http('/auth/v1/user','PUT',{password},v.ses.access_token),c=u.j?.error_code;
+/* same_password: 비밀번호는 정해졌는데 답을 못 받고 다시 누른 경우 */
+if(u.s!==200&&c!=='same_password'){if(u.s===401||u.s===403){inv(null);return OLD}return c==='weak_password'?'더 어려운 비밀번호로 정해 주세요.':why(u,'비밀번호를 정하지 못했어요.')}
+inv(null);const email=u.j?.email||v.email;if(live())joined(email,password);else toast('가입을 마쳤어요. 로그인해 주세요',1)});
+$('i-e').value=v.email;$('i-l').hidden=!v.email};
+/* 아이폰은 메일에서 열린 브라우저와 홈 화면 앱의 저장 공간이 달라서, 홈 화면 앱에서 다시 로그인해야 한다 */
+const joined=(email,password)=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),url=location.origin+location.pathname;
+const here=async live=>{const r=await signIn(email,password);if(r.s!==200||!r.j?.access_token)return why(r,'로그인하지 못했어요.');if(!live())return;keep(r.j,email);dlg.close();render();await sync();if(net==='ask')choose();else toast('로그인했어요',1)};
+form('가입을 마쳤어요',ios?'이제 홈 화면에 앱을 추가하고, 그 앱에서 로그인해 주세요. 여기서 남긴 기록은 홈 화면 앱으로 넘어가지 않아요.':'방금 정한 비밀번호로 이 브라우저에서 바로 로그인할 수 있어요.',ios?`<ol class="how"><li>Safari에서 공유 버튼을 눌러요. 안 보이면 ··· 버튼 안에 있어요.</li><li>‘홈 화면에 추가’를 눌러요.</li><li>홈 화면의 Aligner를 열고, 방금 정한 비밀번호로 로그인해요.</li></ol><p class="mut">Safari가 아닌 앱에서 열렸다면 주소를 복사해 Safari에서 열어 주세요.</p><button type="button" id="i-c" style="width:100%;margin-top:10px">앱 주소 복사</button>`:'',ios?'여기서 로그인':'로그인',here);
+if(ios){$('k-ok').className='';$('k-f').querySelector('[data-x]').className='pri';$('i-c').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('i-c').textContent='복사했어요',()=>$('k-err').textContent=url)}};
 const choose=()=>{if(!pend||dlg.open)return;const{uid,row,late}=pend,say=o=>{const t=o.trays[o.trays.length-1],l=Math.max(t.s,...o.outs.map(x=>x.e??x.s));return`${t.n}번 장치 · 뺀 기록 ${o.outs.length}개<br>마지막 기록 ${md(l)} ${hm(l)}`};
 const pick=f=>()=>{dlg.close();if(auth()?.uid!==uid)return;pend=null;net='';f()},mine=()=>{ls(Y,{...meta({uid}),rev:row?.rev||0,sent:null,tried:null});sync().then(()=>net==='ok'&&toast('이 폰의 기록을 서버에 저장했어요',1))};
 /* 다른 계정으로 저장하던 폰에서 기록이 없는 계정으로 로그인한 경우 */
@@ -386,6 +408,6 @@ addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});d
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 /* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
 try{localStorage.removeItem(H)}catch(e){}
-load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
+load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><!--SW--></body></html>
