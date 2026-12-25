@@ -32,9 +32,9 @@ p.synced=()=>p.until(async()=>await p.sent()&&srv.row&&same(srv.row.data,await p
 // 1. 로그인 전: 지금처럼 폰에만 저장
 const p=await phone();await p.start(7);await p.click('#go');await p.clock.runFor(5*60e3);await p.click('#go');assert.equal(srv.row,null);assert.equal(await p.textContent('#t-c'),'이 폰에만 저장 중');await p.click('#t-c');assert.match(await p.textContent('dialog h2'),/로그인/);await p.click('dialog [data-x]');const before=await p.st();assert.equal(before.outs.length,1);
 // 2. 틀린 비밀번호, 이어서 로그인하면 기존 기록이 그대로 올라간다
-await p.click('#t-set');assert.match(await p.textContent('#g-msg'),/백업을 복사해/);await p.screenshot({path:'shots/k1.png'});await p.click('#g-c2');await p.login('no');await p.until(async()=>/맞지 않아요/.test(await p.textContent('#k-err')));await p.screenshot({path:'shots/k2.png'});
+await p.click('#t-set');assert.match(await p.textContent('#g-msg'),/글로 복사/);await p.screenshot({path:'shots/k1.png'});await p.click('#g-c2');await p.login('no');await p.until(async()=>/맞지 않아요/.test(await p.textContent('#k-err')));await p.screenshot({path:'shots/k2.png'});
 await p.login();await p.synced();assert.deepEqual(await p.st(),before);
-await p.click('#t-set');assert.equal(await p.textContent('#t-c'),'서버에도 저장됨');assert.match(await p.textContent('#g-net'),/me@example.com 계정. 서버에 저장돼 있어요/);assert.equal(await p.textContent('#g-msg'),'');await p.click('#g-b');await p.until(async()=>/복사/.test(await p.textContent('#g-msg')));await p.click('dialog [data-x]');await p.click('#t-set');await p.screenshot({path:'shots/k3.png'});await p.click('dialog [data-x]');await p.evaluate(()=>document.querySelector('#toast').hidden=true);await p.screenshot({path:'shots/k9.png'});
+await p.click('#t-set');assert.equal(await p.textContent('#t-c'),'서버에도 저장됨');assert.match(await p.textContent('#g-net'),/me@example.com\n서버에 저장됨 · 12월 24일/);assert.equal(await p.locator('#g-b,#g-r,#g-x').count(),0);assert(!/백업/.test(await p.textContent('dialog')));await p.screenshot({path:'shots/k3.png'});await p.click('dialog [data-x]');await p.evaluate(()=>document.querySelector('#toast').hidden=true);await p.screenshot({path:'shots/k9.png'});
 // 3. 바꾸면 곧 서버에 복사
 await p.click('#go');await p.synced();assert.equal(srv.row.rev,2);
 // 4. 인터넷이 없거나 서버가 고장 나도 기록되고, 돌아오면 올라간다

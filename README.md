@@ -6,7 +6,7 @@ Invisalign 등 투명 교정 장치의 착용 시간과 장치 번호를 기록�
 
 - 이어서 개발할 때: [HANDOFF.md](HANDOFF.md)
 - 빌드: `python3 build.py`
-- 시험: `node tests/app.test.js`, `node tests/import.test.js`, `node tests/sync.test.js` (Playwright와 Chromium 필요, 저장소 맨 위 폴더에서 실행)
+- 시험: `node tests/app.test.js`, `node tests/import.test.js`, `node tests/sync.test.js`, `node tests/backup.test.js` (Playwright와 Chromium 필요, 저장소 맨 위 폴더에서 실행)
 
 `docs/`가 웹에 올라가는 폴더입니다. 직접 고치지 말고 `src/page.html`을 고친 뒤 빌드하세요.
 
