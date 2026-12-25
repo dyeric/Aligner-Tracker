@@ -8,9 +8,10 @@
 :root{color-scheme:dark;--bg:#0e0b0d;--card:#1b1518;--line:#33282d;--ink:#f8eff3;--mut:#b09fa7;--pink:#ff4f93;--pt:var(--pink);--on:#21040f;--off:#3a2e34;--shell:#ffffff1c}
 :root[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f7eff2;--line:#e6d6dc;--ink:#22151b;--mut:#74616a;--pink:#d91e66;--on:#fff;--off:#e2d3d9;--shell:#22151b14}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
+/* 넘치는 만큼만 스크롤한다: 끝을 지나 끌려가지 않고, 옆으로 움직이지 않고, 다 들어가면(.fit) 아예 움직이지 않는다 */
+html{background:var(--bg);overflow-x:hidden}html,dialog,textarea{overscroll-behavior:none}html,dialog{touch-action:pan-y pinch-zoom}html.fit,dialog.fit{touch-action:pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 77px)}
 h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:18px;margin:28px 0 8px}p{margin:6px 0}
 .mut{color:var(--mut);font-size:14px}.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
@@ -28,10 +29,14 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 .cum{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px}.cum .row{align-items:baseline}.cum .bar{display:flex;margin:8px 0 6px}
 .now{margin-top:clamp(14px,3svh,32px)}.now b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
 .now .bar{display:flex;height:10px;border-radius:5px;margin-top:8px}#t-n{font-size:24px}.bar .est{opacity:.45}
-.arch{position:relative;margin:clamp(16px,3.2svh,36px) auto 0;max-width:clamp(256px,43svh,370px);container-type:inline-size}.arch svg{display:block;width:100%}
+/* 오늘 화면은 한 화면에 맞춘다: 치아 그림이 남는 높이만큼 커지고, 가장 작아도 넘치면 스크롤된다 */
+[data-v=today] main{display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(env(safe-area-inset-bottom) + 69px)}#v-today{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+[data-v=setup] main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.gauge{flex:1 0 176px;max-height:310px;margin-top:clamp(12px,2.4svh,28px);container-type:size;display:grid;place-items:center}
+.arch{position:relative;width:min(100cqw,119cqh,370px);container-type:inline-size}.arch svg{display:block;width:100%}
 .mid{position:absolute;inset:38% 19% auto;text-align:center}
-.mid b{display:block;font-size:clamp(22px,9.2cqw,32px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
-#go{width:100%;min-height:76px;font-size:23px;border-radius:22px;margin-top:clamp(14px,2.6svh,28px)}
+.mid .mut{font-size:clamp(12px,4.4cqw,14px)}.mid b{display:block;font-size:clamp(22px,9.2cqw,32px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+#go{width:100%;min-height:clamp(60px,9svh,76px);font-size:23px;border-radius:22px;margin-top:clamp(12px,2.4svh,28px)}
 .trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.trip button{padding:8px 4px;font-size:15px;line-height:1.25}
 .note{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
 .due{background:var(--pink);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:12px}.due button{background:var(--on);color:var(--pink);font-weight:700;width:100%;margin-top:8px}
@@ -84,11 +89,11 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <div class="due" id="t-due" hidden><b id="t-duet"></b><button id="t-swap"></button></div>
   <div class="now num"><div class="row mut"><span id="t-suml"></span><span id="t-sumg"></span></div><b id="t-sumv"></b><div class="bar" id="t-sumb"><i></i><i></i></div></div>
-  <div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div>
-  <button class="pri" id="go"></button>
-  <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div>
+  <div class="gauge"><div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div></div>
+  <div><button class="pri" id="go"></button>
+  <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div></div>
   <div class="note" id="t-long" hidden>한참 빼고 있어요. 이미 꼈다면 위 버튼으로 낀 시간을 맞춰 주세요.</div>
-  <div class="row" style="margin-top:8px"><span class="mut num" id="t-w"></span><button class="txt" id="t-undo">되돌리기</button></div>
+  <div class="row" style="margin-top:4px"><span class="mut num" id="t-w"></span><button class="txt" id="t-undo">되돌리기</button></div>
 </section>
 <section id="v-log" hidden></section><section id="v-week" hidden></section><section id="v-tray" hidden></section>
 </main>
@@ -199,7 +204,9 @@ Object.assign(v,{bg,card,off,ink,line:mix(card,ink,.14),mut:until(mix(ink,bg,.38
 const want=pt0||B.pink,pink=until(want,to,x=>[bg,card,off].every(y=>far(x,y)>=60));
 Object.assign(v,{pink,on:best(pink),pt:until(pink,to,x=>con(x,bg)>=4.5&&con(x,card)>=4.5)});return{m,bg,v,moved:pink!==want}};
 const paint=()=>{const c=colors(),e=document.documentElement;e.dataset.mode=c.m;for(const k of['bg','card','off','ink','line','mut','shell','pink','on','pt'])c.v[k]?e.style.setProperty('--'+k,c.v[k]):e.style.removeProperty('--'+k);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg);return c};
-const render=()=>{paint();banner();const v=S?view:'setup';for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
+/* 다 들어가는 화면과 창에 표시한다. 글자를 넣는 동안은 키보드에 가린 곳을 볼 수 있어야 해서 막지 않는다 */
+const fit=()=>{const typing=!!document.activeElement?.matches('input,textarea');for(const e of[document.documentElement,$('dlg')])e.classList.toggle('fit',!typing&&e.scrollHeight<=e.clientHeight+1)};
+const render=()=>{paint();banner();const v=S?view:'setup';document.documentElement.dataset.v=v;for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
 
 /* 서버 저장(Supabase). 기록은 늘 폰에 먼저 저장하고, 로그인했으면 서버에 복사한다.
    서버는 마지막으로 본 rev와 같을 때만 덮어쓴다. 폰과 서버가 따로 바뀌었으면 자동으로 고르지 않고 물어본다. */
@@ -379,6 +386,6 @@ addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});d
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 /* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
 try{localStorage.removeItem(H)}catch(e){}
-load();render();if(!S)save();setInterval(tick,1000);sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
+load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><!--SW--></body></html>
