@@ -109,9 +109,11 @@ const W='일월화수목금토',md=t=>{const d=new Date(t);return (d.getMonth()+
 const dur=ms=>{if(ms>=1e3&&ms<MIN)return Math.floor(ms/1e3)+'초';const m=Math.floor(Math.max(0,ms)/MIN+1e-6),h=Math.floor(m/60);return h?h+'시간'+(m%60?' '+m%60+'분':''):m+'분'};
 let S=null,hist=[],view='today',logDay=d0(Date.now()),wk=0,toastT;
 const valid=o=>o&&o.v===1&&Array.isArray(o.outs)&&Array.isArray(o.trays)&&o.trays.length>0&&[o.goal,o.cycle,o.since].every(Number.isFinite)&&o.outs.every(x=>Number.isFinite(x.s)&&(x.e===null||Number.isFinite(x.e)))&&o.trays.every(x=>[x.n,x.set,x.s,x.x].every(Number.isFinite)&&(x.e===null||Number.isFinite(x.e))&&(x.w===undefined||(Number.isFinite(x.w)&&x.w>=0)))&&(o.total===null||Number.isFinite(o.total))&&(o.days===undefined||(Array.isArray(o.days)&&o.days.every(Number.isFinite)));
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));S=valid(o)?o:null;hist=JSON.parse(localStorage.getItem(H))||[]}catch(e){}};
-const save=()=>{try{S?localStorage.setItem(K,JSON.stringify(S)):localStorage.removeItem(K);localStorage.setItem(H,JSON.stringify(hist));$('warn').hidden=true}catch(e){$('warn').hidden=false}later()};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));S=valid(o)?o:null}catch(e){}};
+const save=()=>{try{S?localStorage.setItem(K,JSON.stringify(S)):localStorage.removeItem(K);$('warn').hidden=true}catch(e){$('warn').hidden=false}later()};
 const change=(msg,f)=>{hist.push(JSON.stringify(S));hist=hist.slice(-5);f();if(S)S.outs.sort((a,b)=>a.s-b.s);save();render();toast(msg)};
+/* 되돌리기는 지금 화면에서 한 일만. 다른 화면으로 가거나 앱을 내리면 비운다. 저장하지 않으므로 다시 열어도 비어 있다 */
+const forget=()=>{hist=[];$('t-undo').disabled=true;$('toast').hidden=true};
 const undo=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render();toast('되돌렸어요',1)};
 const toast=(m,no)=>{const t=$('toast');t.children[0].textContent=m;t.children[1].hidden=!!no;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,no?2000:6000)};
 const open=()=>S.outs.find(o=>o.e===null),tray=()=>S.trays[S.trays.length-1];
@@ -260,7 +262,7 @@ const choose=()=>{if(!pend||dlg.open)return;const{uid,row,late}=pend,say=o=>{con
 const pick=f=>()=>{dlg.close();if(auth()?.uid!==uid)return;pend=null;net='';f()},mine=()=>{ls(Y,{...meta({uid}),rev:row?.rev||0,sent:null,tried:null});sync().then(()=>net==='ok'&&toast('이 폰의 기록을 서버에 저장했어요',1))};
 /* 다른 계정으로 저장하던 폰에서 기록이 없는 계정으로 로그인한 경우 */
 if(!row||wiped(row.data)){const other=late!==undefined;show(`<h2>${other?'이 폰의 기록을 가져올까요?':'서버의 기록이 초기화됐어요'}</h2><p class="mut">${other?`이 폰에는 다른 계정으로 저장하던 기록이 있어요. 내 기록이 아니라면 새로 시작해 주세요.${late?' 그 계정에 아직 저장하지 못한 내용이 있어서, 새로 시작하면 그만큼은 없어져요.':''}`:'다른 기기에서 이 계정의 기록을 초기화했어요. 이 폰에는 아직 서버에 저장하지 못한 기록이 있어요. 새로 시작하면 이 폰의 기록도 지워져요.'}</p><button class="li num" id="h-l"><span><b>${other?'이 계정으로 가져오기':'이 폰의 기록 계속 쓰기'}</b><br><span class="mut">${say(S)}</span></span><span>쓰기</span></button><button class="li" id="h-n"><b>새로 시작하기</b><span>쓰기</span></button><div class="act"><button data-x style="flex:1">나중에 고르기</button></div>`);$('h-l').onclick=pick(mine);$('h-n').onclick=pick(()=>clear(uid,row?.rev||0));return}
-show(`<h2>어느 기록을 쓸까요?</h2><p class="mut">폰과 서버에 서로 다른 기록이 있어요. 고르지 않은 쪽도 바로 없어지지 않아요.</p><button class="li num" id="h-l"><span><b>이 폰의 기록</b><br><span class="mut">${say(S)}</span></span><span>쓰기</span></button><button class="li num" id="h-s"><span><b>서버의 기록</b><br><span class="mut">${say(row.data)}</span></span><span>쓰기</span></button><div class="act"><button data-x style="flex:1">나중에 고르기</button></div>`);
+show(`<h2>어느 기록을 쓸까요?</h2><p class="mut">폰과 서버에 서로 다른 기록이 있어요. 서버의 기록을 고르면 바로 되돌릴 수 있지만, 다른 화면으로 가거나 앱을 내리면 이 폰의 기록은 없어져요.</p><button class="li num" id="h-l"><span><b>이 폰의 기록</b><br><span class="mut">${say(S)}</span></span><span>쓰기</span></button><button class="li num" id="h-s"><span><b>서버의 기록</b><br><span class="mut">${say(row.data)}</span></span><span>쓰기</span></button><div class="act"><button data-x style="flex:1">나중에 고르기</button></div>`);
 $('h-l').onclick=pick(mine);
 $('h-s').onclick=pick(()=>{adopt(uid,row,1);toast('서버의 기록을 불러왔어요')})};
 const logout=()=>{const a=auth();ls(A,null);net='';pend=null;if(a)http('/auth/v1/logout?scope=local','POST',null,a.at).catch(()=>{});dlg.close();render();toast('로그아웃했어요. 폰의 기록은 그대로 있어요',1)};
@@ -285,7 +287,7 @@ show(`<h2>${isNew?'빠뜨린 기록 추가':op?'빼고 있는 기록':'기록 �
 dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.k);i.value=loc((i.value?pd(i.value):Date.now())+b.dataset.m*MIN)});
 $('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
 if(o)$('e-del').onclick=()=>{dlg.close();change('삭제했어요',()=>S.outs.splice(S.outs.indexOf(o),1))}};
-const goDay=d=>{logDay=d;view='log';$('toast').hidden=true;render();scrollTo(0,0)};
+const goDay=d=>{logDay=d;view='log';forget();render();scrollTo(0,0)};
 /* 앱을 쓰기 전 하루를 통째로 채우거나 고친다. 12시간이 넘게 뺀 기록과 지금 빼고 있는 기록은 여기서 다루지 않는다 */
 const mark=(d,on)=>{const L=(S.days||[]).filter(x=>x!==d);if(on)L.push(d);L.length?S.days=L.sort((a,b)=>a-b):delete S.days};
 const fillDay=a=>{const b=add(a,1),was=known(a),mine=S.outs.filter(o=>o.s>=a&&o.s<b&&o.e!==null&&o.e-o.s<=12*HR),rest=S.outs.filter(o=>!mine.includes(o)),more=!was&&b<S.since&&!known(b);
@@ -369,12 +371,14 @@ hist=[];S={v:1,goal:g,cycle:c,total:t,mode:'dark',since,outs:[],trays:[...L,firs
 const flip=at=>{const o=open();o?change('꼈어요. '+dur(at-o.s)+' 뺐어요',()=>{o.e=at}):change('뺀 시간을 재고 있어요',()=>S.outs.push({s:at,e:null}))};
 $('go').onclick=()=>flip(Date.now());document.querySelectorAll('[data-ago]').forEach(b=>b.onclick=()=>flip(Date.now()-b.dataset.ago*MIN));
 $('t-man').onclick=()=>editOut(open(),Date.now());$('t-undo').onclick=undo;$('toast').children[1].onclick=undo;$('t-set').onclick=settings;$('t-swap').onclick=swap;
-$('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='log')logDay=d0(Date.now());if(v==='week')wk=0;view=v;$('toast').hidden=true;render();scrollTo(0,0)};
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='log')logDay=d0(Date.now());if(v==='week')wk=0;if(v!==view)forget();view=v;render();scrollTo(0,0)};
 $('v-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){logDay=add(logDay,+b.dataset.d);render()}else if(b.dataset.o)editOut(S.outs[b.dataset.o]);else if(b.id==='l-fill')fillDay(logDay);else if(b.id==='l-full')change(md(logDay)+'은 하루 종일 낀 날로 저장했어요',()=>mark(logDay,1));else editOut(null,logDay===d0(Date.now())?Date.now():logDay+12.5*HR)};
-$('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log'}render()};
+$('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log';forget()}render()};
 $('v-tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)return editTray(+b.dataset.t);const f={'y-less':()=>change('하루 앞당겼어요',()=>tray().x--),'y-more':()=>change('하루 늘렸어요',()=>tray().x++),'y-swap':swap,'y-edit':()=>editTray(),'y-set':newSet,'y-old':addOld}[b.id];f&&f()};
-addEventListener('storage',()=>{load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else if(unsent())sync()});
+addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else{forget();if(unsent())sync()}});
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
+/* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
+try{localStorage.removeItem(H)}catch(e){}
 load();render();if(!S)save();setInterval(tick,1000);sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
