@@ -19,19 +19,19 @@ button{min-height:44px;border:0;border-radius:14px;background:var(--card);paddin
 button:disabled{opacity:.35}button:active:not(:disabled){opacity:.7}
 :focus-visible{outline:2px solid var(--pt);outline-offset:2px}
 .pri{background:var(--pink);color:var(--on);font-weight:700}.txt{background:none;padding:8px 4px;color:var(--mut)}
-#t-c{display:flex;align-items:center;gap:7px;padding:0 8px 0 1px;margin:-6px 0 -8px;font-size:14px}#t-c i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mut);flex:none}#t-c.on i{background:var(--pink);border-color:var(--pink)}
 .ico{width:44px;padding:0;font-size:20px;flex:none}
 input,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;-webkit-appearance:none;appearance:none}
 label{display:block;margin:14px 0;font-size:15px}label input{margin-top:5px;display:block}
 summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 [hidden]{display:none!important}
 .bar{height:8px;border-radius:4px;background:var(--off);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
-.cum{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px}.cum .row{align-items:baseline}.cum .bar{display:flex;margin:8px 0 6px}.cum .bar .est{opacity:.45}
-.now{margin-top:12px}.now b{display:block;font-size:clamp(22px,7vw,28px);line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
-.arch{position:relative;margin:10px auto 0;max-width:370px}.arch svg{display:block;width:100%}
+.cum{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:13px 2px}.cum .row{align-items:baseline}.cum .bar{display:flex;margin:8px 0 6px}
+.now{margin-top:clamp(14px,3svh,32px)}.now b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
+.now .bar{display:flex;height:10px;border-radius:5px;margin-top:8px}#t-n{font-size:24px}.bar .est{opacity:.45}
+.arch{position:relative;margin:clamp(16px,3.2svh,36px) auto 0;max-width:clamp(256px,43svh,370px);container-type:inline-size}.arch svg{display:block;width:100%}
 .mid{position:absolute;inset:38% 19% auto;text-align:center}
-.mid b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
-#go{width:100%;min-height:76px;font-size:23px;border-radius:22px;margin-top:12px}
+.mid b{display:block;font-size:clamp(22px,9.2cqw,32px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+#go{width:100%;min-height:76px;font-size:23px;border-radius:22px;margin-top:clamp(14px,2.6svh,28px)}
 .trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.trip button{padding:8px 4px;font-size:15px;line-height:1.25}
 .note{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
 .due{background:var(--pink);color:var(--on);border-radius:18px;padding:14px 16px;margin-top:12px}.due button{background:var(--on);color:var(--pink);font-weight:700;width:100%;margin-top:8px}
@@ -81,10 +81,9 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <button class="txt" id="s-cloud" style="width:100%" hidden>로그인하고 기록 불러오기</button>
 </section>
 <section id="v-today" hidden>
-  <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div><button class="txt" id="t-c" hidden><i></i><span></span></button></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
-  <div id="t-p" style="margin-top:10px"><div class="bar"><i></i></div></div>
+  <div class="row"><div><h1 class="num" id="t-n"></h1><div class="mut" id="t-d"></div></div><button class="ico" id="t-set" aria-label="설정"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <div class="due" id="t-due" hidden><b id="t-duet"></b><button id="t-swap"></button></div>
-  <div class="now num"><div class="mut" id="t-suml"></div><b id="t-sumv"></b></div>
+  <div class="now num"><div class="row mut"><span id="t-suml"></span><span id="t-sumg"></span></div><b id="t-sumv"></b><div class="bar" id="t-sumb"><i></i><i></i></div></div>
   <div class="arch"><svg id="arch" viewBox="0 0 360 302" aria-hidden="true"></svg><div class="mid"><span class="mut" id="t-l"></span><b class="num" id="t-left"></b><span class="mut num" id="t-s"></span></div></div>
   <button class="pri" id="go"></button>
   <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div>
@@ -135,9 +134,8 @@ if(h[i]>35)mk('path',{d:`M${-q*.2} 0H${q*.2}`,stroke:'var(--bg)','stroke-opacity
 
 const tick=()=>{if(!S||view!=='today')return;const n=Date.now(),o=open(),d=day(n),left=budget()-d.out,t=tray(),dn=diff(t.s,n)+1,rem=S.cycle+t.x-dn+1,last=S.total&&t.n>=S.total;
 $('t-n').textContent=t.n+'번 장치';$('t-d').textContent=dn+'일째 · '+(rem>0?(last?'끝나기까지 ':'교체까지 ')+rem+'일':last?'마지막 장치 기간이 끝났어요':'교체할 때가 됐어요')+(S.total?' · 전체 '+S.total+'개':'');
-$('t-p').hidden=!S.total;$('t-p').querySelector('i').style.width=S.total?Math.min(100,(t.n-1+Math.min(1,(dn-1)/(S.cycle+t.x)))/S.total*100)+'%':0;
 $('t-due').hidden=rem>0||!!last;$('t-duet').textContent=rem===0?'오늘 장치 바꾸는 날이에요':'교체일이 '+-rem+'일 지났어요';$('t-swap').textContent=t.n+1+'번으로 교체했어요';
-const c=total(t),all=Math.floor((c.est+c.rec)/1e3);
+const c=total(t),all=Math.floor((c.est+c.rec)/1e3),[pw,rw]=fills(c),[pb,rb]=$('t-sumb').children;pb.className=c.guess?'est':'';pb.style.width=pw+'%';rb.style.width=rw+'%';$('t-sumg').textContent='목표 '+TARGET/HR+'시간';
 $('t-suml').textContent='이 장치 누적'+(o?' · 멈춤':'');$('t-sumv').textContent=(c.guess?'약 ':'')+Math.floor(all/3600)+'시간 '+p2(Math.floor(all/60)%60)+'분 '+p2(all%60)+'초';
 $('t-l').textContent=left>=0?'오늘 더 뺄 수 있어요':'오늘 목표를 넘겼어요';$('t-left').textContent=left>=0?dur(left):dur(-left)+' 초과';
 const s=o?Math.floor((n-o.s)/1e3):0;$('t-s').textContent=o?'빼고 있는 지 '+(s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60):'지금 끼고 있어요';
@@ -169,7 +167,9 @@ const before=(s,e)=>Math.max(0,Math.min(e??S.since,S.since)-s);
 const total=x=>{const b=x.e??Date.now(),pre=before(x.s,x.e),cut=(p,q)=>{const a=Math.max(x.s,p),z=Math.min(b,q),len=Math.max(0,z-a);return{len,worn:len&&Math.max(0,len-outIn(a,z))}},F=(S.days||[]).filter(d=>d<S.since).map(d=>cut(d,Math.min(add(d,1),S.since))),sum=(L,k)=>L.reduce((t,y)=>t+y[k],0),now=cut(S.since,Infinity),
 un=Math.max(0,pre-sum(F,'len')),old=sum(F,'worn'),has=un>0&&x.w!==undefined,est=has?Math.max(0,Math.min(x.w-old,un)):un/24*S.goal,rec=old+now.worn,all=Math.floor((est+rec)/MIN)*MIN,span=sum(F,'len')+now.len+(has?un:0);
 return{est,rec,sum:all,has,guess:un>0&&!has,old:b<=S.since,part:un<pre,left:TARGET-all,days:un>0?Math.max(1,Math.ceil(un/864e5-.1)):0,avg:span>=864e5?((has?est:0)+rec)/span*864e5:null}};
-const cum=(x,i)=>{const c=total(x),e=Math.min(100,c.est/TARGET*100),w=Math.min(100-e,c.rec/TARGET*100),all=c.guess&&c.old&&!c.part;
+/* 목표 중 찬 비율(%): [기록이 없는 날, 기록이 있는 날] */
+const fills=c=>{const e=Math.min(100,c.est/TARGET*100);return[e,Math.min(100-e,c.rec/TARGET*100)]};
+const cum=(x,i)=>{const c=total(x),[e,w]=fills(c),all=c.guess&&c.old&&!c.part;
 return `<button class="cum num" data-t="${i}"><div class="row"><span><b>${x.set>1?'추가 '+(x.set-1)+'차 · ':''}${x.n}번</b> <span class="mut">${md(x.s)} – ${x.e?md(x.e):'지금'}</span></span><b>${c.guess?'약 ':''}${dur(c.sum)}</b></div><div class="bar"><i class="${c.guess?'est':''}" style="width:${e}%"></i><i style="width:${w}%"></i></div><div class="row mut"><span>${all?`하루 ${S.goal}시간으로 어림`:c.avg===null?'':'하루 평균 '+dur(c.avg)}</span><span>${c.guess&&c.old?'눌러서 고치기':c.left<=0?'목표 달성':dur(c.left)+(x.e?' 부족':' 남음')}</span></div>${c.days&&(!c.old||c.guess&&c.part)?`<div class="mut">${c.part?'채우지 않은':'앱을 쓰기 전'} ${c.days}일은 ${c.has?'직접 넣은 합계로 계산했어요.':`하루 ${S.goal}시간씩 낀 것으로 어림했어요.${c.old?'':' 눌러서 고칠 수 있어요.'}`}</div>`:''}</button>`};
 /* 앱을 쓰기 전에 낀 장치들: from번부터 첫 장치 앞까지, 시작한 날부터 날짜를 똑같이 나눈다 */
 const fill=(from,s,first)=>{const k=first.n-from,days=diff(s,first.s);if(!(Number.isInteger(from)&&from>0&&k>0))return'시작 번호는 1번에서 '+(first.n-1)+'번 사이로 넣어 주세요.';if(!(s>=pd('2000-01-01'))||days<k)return from+'번을 끼기 시작한 날을 확인해 주세요.';
@@ -239,10 +239,8 @@ if(m.tried&&c===canon(JSON.parse(m.tried))){done(uid,row.rev,m.tried);continue}
 pend={uid,row};net='ask';return}};
 const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}};
 const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?[pend&&(!pend.row||wiped(pend.row.data))?'이 폰의 기록을 이 계정에 저장할지 골라 주세요.':'폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
-b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();$('s-restore').hidden=!!auth();const g=$('g-net');if(g)g.textContent=state();
-/* 오늘 화면의 작은 표시: 폰에만 있는지, 서버에도 있는지 */
-const c=$('t-c'),ok=!!a&&!a.dead&&!unsent()&&!['ask','bad','login'].includes(net);c.hidden=!(SB&&KEY);c.className=ok?'txt on':'txt';c.children[1].textContent=!a?'이 폰에만 저장 중':ok?'서버에도 저장됨':a.dead||['ask','bad','login'].includes(net)?'서버 저장 멈춤':net==='off'?'인터넷이 되면 서버에 저장':'서버에 저장하는 중'};
-const state=()=>{const a=acct();return a?a.email+'\n'+saved(a):''};
+b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();$('s-restore').hidden=!!auth();const g=$('g-net');if(g)g.textContent=state()};
+const state=()=>{const a=acct();return a?a.email+'\n'+saved(a):'이 폰에만 저장 중이에요. 로그인하면 폰을 바꿔도 기록이 남아요.'};
 const saved=a=>{const at=meta(a).at,w=at?'마지막 저장 '+md(at)+' '+hm(at):'';return a.dead||net==='login'?'로그인이 풀렸어요. 다시 로그인하면 이어서 저장해요.':net==='ask'?'어느 기록을 쓸지 고를 때까지 서버 저장을 멈췄어요.':net==='bad'?'서버에 저장하지 못했어요. '+w:unsent()||net==='off'?'인터넷이 되면 서버에 저장해요. '+w:'서버에 저장됨'+(at?' · '+md(at)+' '+hm(at):'')};
 /* 가입 화면은 없다. 계정은 운영자가 Supabase에서 만들어 주고, 받은 사람이 여기서 비밀번호를 바꾼다 */
 const pw=(id,label,use)=>`<label>${label}<input id="${id}" type="password" autocomplete="${use}-password" ${use==='new'?'minlength="8"':''} required></label>`;
@@ -353,7 +351,7 @@ o.outs.forEach(x=>delete x.l);
 days=[...days].filter(a=>a<o.since).sort((a,b)=>a-b);if(days.length)o.days=days;return o};
 const row=(t,sub,right)=>`<div class="set"><span>${t}${sub}</span>${right}</div>`,sub=(id,t)=>`<span class="mut" id="${id}">${t}</span>`,field=(id,t,unit,v,extra)=>`<label class="set"><span>${t} <span class="mut" style="display:inline">(${unit})</span></span><input id="${id}" type="number" value="${v}" ${extra}></label>`;
 /* 로그인했으면 기록이 서버에 있으므로 백업 기능은 보이지 않는다 */
-const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',on?'':'로그인하면 폰을 바꿔도 기록이 남아요.'),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
+const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',state()),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
 $('g-ok').onclick=()=>{const g=+$('g-g').value,c=+$('g-c').value,t=$('g-t').value?+$('g-t').value:null,er=nums(g,c,t,tray().n);if(er){$('g-err').textContent=er;return}dlg.close();change('저장했어요',()=>{S.goal=g;S.cycle=c;S.total=t})};
 $('g-m').onclick=palette;if(SB&&KEY){$('g-c2').onclick=on?logout:login;if(acct())$('g-net').textContent=state()}
 if(on)$('g-pw').onclick=repass;else{
@@ -376,7 +374,7 @@ $('v-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.data
 $('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log'}render()};
 $('v-tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)return editTray(+b.dataset.t);const f={'y-less':()=>change('하루 앞당겼어요',()=>tray().x--),'y-more':()=>change('하루 늘렸어요',()=>tray().x++),'y-swap':swap,'y-edit':()=>editTray(),'y-set':newSet,'y-old':addOld}[b.id];f&&f()};
 addEventListener('storage',()=>{load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else if(unsent())sync()});
-addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;$('t-c').onclick=()=>acct()?settings():login();
+addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 load();render();if(!S)save();setInterval(tick,1000);sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><!--SW--></body></html>

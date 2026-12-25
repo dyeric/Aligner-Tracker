@@ -9,7 +9,7 @@ await p.screenshot({path:'shots/s0.png'});
 await p.fill('#s-n','7');await p.fill('#s-total','24');await p.fill('#s-date','2026-12-19');await p.click('#s-go');
 assert.equal(await T('#t-left'),'2시간');assert.match(await T('#t-d'),/5일째 · 교체까지 3일/);
 // 첫 화면의 누적: 끼고 있으면 1초마다 늘고, 빼면 멈춘다. 앱을 쓰기 전 4일은 어림(88시간)
-{const sec=async()=>{const m=(await T('#t-sumv')).match(/^약 (\d+)시간 (\d\d)분 (\d\d)초$/);return m[1]*3600+m[2]*60+ +m[3]},a=await sec();assert(a>=109*3600&&a<109*3600+60,String(a));await p.clock.runFor(5000);const d=await sec()-a;assert(d>=5&&d<=7,String(d));
+{const sec=async()=>{const m=(await T('#t-sumv')).match(/^약 (\d+)시간 (\d\d)분 (\d\d)초$/);return m[1]*3600+m[2]*60+ +m[3]},a=await sec();assert(a>=109*3600&&a<109*3600+60,String(a));await p.clock.runFor(5000);{const g=await p.$$eval('#t-sumb i',e=>e.map(x=>parseFloat(x.style.width)));assert(Math.abs(g[0]-88/1.5)<.1&&Math.abs(g[0]+g[1]-a/36/150)<.1,String(g))}const d=await sec()-a;assert(d>=5&&d<=7,String(d));
 await p.click('#go');assert.match(await T('#t-suml'),/멈춤/);const c=await sec();await p.clock.runFor(5000);assert.equal(await sec(),c);await p.click('#t-undo');assert.doesNotMatch(await T('#t-suml'),/멈춤/)}
 await p.click('#go');await p.clock.fastForward(40*60e3);assert.equal(await T('#t-left'),'1시간 20분');await new Promise(r=>setTimeout(r,700));await p.screenshot({path:'shots/s1.png'});
 await p.click('[data-ago="10"]');assert.equal(await T('#t-left'),'1시간 30분');await p.click('#t-undo');assert.equal(await T('#go'),'다시 꼈어요');await p.click('[data-ago="30"]');assert.equal(await T('#t-left'),'1시간 50분');
