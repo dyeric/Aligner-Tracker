@@ -26,6 +26,7 @@ if(k!=='se1-app'&&n==='normal'||k==='13-app'||k==='max-app'||k==='16-app')assert
 await open({v:1,goal:22,cycle:7,total:24,mode:'light',since:T('2026-11-01T00:00'),outs:[...Array(12)].map((_,i)=>({s:T('2026-12-25T00:10')+i*66e5/2,e:T('2026-12-25T00:10')+i*66e5/2+15e5})),trays:[...Array(8)].map((_,i)=>({n:i+5,set:2,s:T('2026-11-01T00:00')+i*7*864e5-0,e:i<7?T('2026-11-01T00:00')+(i+1)*7*864e5:null,x:0}))});
 for(const v of['today','log','week','tray']){await p.click(`[data-v=${v}]`);await look(v+'-many')}
 await p.click('[data-v=log]');await p.click('#l-add');await look('edit','dialog');await p.click('dialog [data-x]');
+await open({v:1,goal:22,cycle:7,total:24,mode:'dark',since:T('2026-12-24T00:00'),outs:[],trays:[{n:3,set:1,s:T('2026-12-21T00:00'),e:null,x:0}]});await p.click('[data-v=week]');await p.click(`[data-go="${T('2026-12-21T00:00')}"]`);await look('past');await p.click('#l-fill');await look('hours','dialog');await p.click('#h-more');await look('times','dialog');await p.click('dialog [data-x]');
 await p.click('[data-v=tray]');await p.click('#y-edit');await look('tray-edit','dialog');await p.click('dialog [data-x]');
 await p.click('[data-v=today]');await p.click('#t-set');await look('settings','dialog');await p.click('#g-m');await look('color','dialog');
 await p.keyboard.press('Escape');await p.click('#t-set');await p.click('#g-r');await look('restore','dialog');await p.keyboard.press('Escape');await p.click('#t-set');await p.click('#g-c2');await look('login','dialog');

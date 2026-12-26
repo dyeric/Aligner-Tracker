@@ -24,6 +24,9 @@ await put(fine);assert.equal(await load(await copy()),'');{const o=await st();as
 // 기록 시작일 전에 채운 날(days)과, 채우지 않았지만 전날 밤부터 이어진 기록을 구분한다
 {const old={...full,days:[at('2026-12-19T00:00'),at('2026-12-20T00:00')],outs:[{s:at('2026-12-19T12:00'),e:at('2026-12-19T12:30')},{s:at('2026-12-21T23:30'),e:at('2026-12-22T00:10')},...full.outs]};await put(old);const x=await copy();
 assert(x.includes('[뺀 기록]\n2026-12-19 (토)\n  12:00 ~ 12:30 (30분)\n2026-12-20 (일) 뺀 기록 없음\n2026-12-21 (월) 채우지 않은 날\n  23:30 ~ 다음 날 00:10 (40분)\n2026-12-22 (화)'),x);await put(fine);assert.equal(await load(x),'');assert.deepEqual(await st(),old)}
+// 낀 시간만 넣은 날(amt)
+{const D=['2026-12-18','2026-12-19','2026-12-20'].map(x=>at(x+'T00:00')),old={...full,days:D,amt:[{d:D[0],w:21.5*HR},{d:D[1],w:0},{d:D[2],w:24*HR}]};await put(old);const x=await copy();assert(x.includes('2026-12-18 (금) 낀 시간 21시간 30분\n2026-12-19 (토) 낀 시간 0분\n2026-12-20 (일) 낀 시간 24시간\n'),x);await put(fine);assert.equal(await load(x),'');assert.deepEqual(await st(),old);
+assert.match(await load(x.replace('21시간 30분','24시간 30분')),/낀 시간을 확인/);assert.match(await load(x.replace('2026-12-24 (목) 뺀 기록 없음','2026-12-24 (목) 낀 시간 20시간')),/기록 시작일 전에만/);assert.deepEqual(await st(),old)}
 // 글을 고쳐서 불러오기
 await put(full);assert.equal(await load(t.replace('08:10 ~ 08:45 (35분)','7:30 ~ 8:45\n13:00-13:20')),'');{const o=await st();assert.equal(o.outs[0].s,at('2026-12-22T07:30'));assert.equal(o.outs[1].s,at('2026-12-22T13:00'));assert.equal(o.outs.length,5)}
 // 잘못된 글은 바꾸지 않고 알려 준다
