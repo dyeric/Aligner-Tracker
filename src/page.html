@@ -9,7 +9,10 @@
 :root[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f7eff2;--line:#e6d6dc;--ink:#22151b;--mut:#74616a;--pink:#d91e66;--on:#fff;--off:#e2d3d9;--shell:#22151b14}
 *{box-sizing:border-box;min-width:0}
 /* 넘치는 만큼만 스크롤한다: 끝을 지나 끌려가지 않고, 옆으로 움직이지 않고, 다 들어가면(.fit) 아예 움직이지 않는다 */
-html{background:var(--bg);overflow-x:hidden}html,dialog,textarea{overscroll-behavior:none}html,dialog{touch-action:pan-y pinch-zoom}html.fit,dialog.fit{touch-action:pinch-zoom}
+html{background:var(--bg)}html,dialog,textarea{overscroll-behavior:none}
+/* 아이폰 홈 화면 앱은 켤 때 화면 높이를 시계 자리만큼 짧게 잡아 아래가 빈다. 문서가 그보다 길면 iOS가 화면 끝까지 늘려 주므로 문서 높이를 실제 화면에 맞춘다. svh는 늘어난 뒤에도 짧은 값 그대로다 */
+:root{--full:100svh}[data-app]{--full:min(100lvh,calc(100svh + env(safe-area-inset-top)))}html{min-height:var(--full)}
+html,dialog{touch-action:pan-y pinch-zoom}html.fit,dialog.fit{touch-action:pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 77px)}
 h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:18px;margin:28px 0 8px}p{margin:6px 0}
@@ -30,7 +33,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 .now{margin-top:clamp(14px,3svh,32px)}.now b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
 .now .bar{display:flex;height:10px;border-radius:5px;margin-top:8px}#t-n{font-size:24px}.bar .est{opacity:.45}
 /* 오늘 화면은 한 화면에 맞춘다: 치아 그림이 남는 높이만큼 커지고, 가장 작아도 넘치면 스크롤된다 */
-[data-v=today] main{display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(env(safe-area-inset-bottom) + 69px)}#v-today{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+[data-v=today] main{display:flex;flex-direction:column;min-height:var(--full);padding-bottom:calc(env(safe-area-inset-bottom) + 69px)}#v-today{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 [data-v=setup] main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .gauge{flex:1 0 176px;max-height:310px;margin-top:clamp(12px,2.4svh,28px);container-type:size;display:grid;place-items:center}
 .arch{position:relative;width:min(100cqw,119cqh,370px);container-type:inline-size}.arch svg{display:block;width:100%}
@@ -54,6 +57,7 @@ nav div{display:flex;max-width:456px;margin:auto}nav button{flex:1;background:no
 dialog{width:min(440px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog button{background:var(--off)}dialog .pri{background:var(--pink)}
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}.hm label{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}.hm input{flex:1;width:0;min-height:60px;margin:0;font-size:26px;font-weight:700;text-align:center}.hm input::placeholder{color:var(--mut);opacity:.5}.hm span{flex:none}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}.fr input{text-align:center;padding:9px 6px}dialog .fr button{background:none;color:var(--mut)}
 .how{margin:10px 0;padding-left:1.4em}.how li{margin:6px 0}.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
 dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line),0 -8px 40px #0006}
@@ -113,7 +117,7 @@ const loc=t=>ymd(t)+'T'+hm(t),pd=s=>s?+new Date(s.length<11?s+'T00:00':s):NaN;
 const W='일월화수목금토',md=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'},mdw=t=>md(t)+' ('+W[new Date(t).getDay()]+')';
 const dur=ms=>{if(ms>=1e3&&ms<MIN)return Math.floor(ms/1e3)+'초';const m=Math.floor(Math.max(0,ms)/MIN+1e-6),h=Math.floor(m/60);return h?h+'시간'+(m%60?' '+m%60+'분':''):m+'분'};
 let S=null,hist=[],view='today',logDay=d0(Date.now()),wk=0,toastT;
-const valid=o=>o&&o.v===1&&Array.isArray(o.outs)&&Array.isArray(o.trays)&&o.trays.length>0&&[o.goal,o.cycle,o.since].every(Number.isFinite)&&o.outs.every(x=>Number.isFinite(x.s)&&(x.e===null||Number.isFinite(x.e)))&&o.trays.every(x=>[x.n,x.set,x.s,x.x].every(Number.isFinite)&&(x.e===null||Number.isFinite(x.e))&&(x.w===undefined||(Number.isFinite(x.w)&&x.w>=0)))&&(o.total===null||Number.isFinite(o.total))&&(o.days===undefined||(Array.isArray(o.days)&&o.days.every(Number.isFinite)));
+const valid=o=>o&&o.v===1&&Array.isArray(o.outs)&&Array.isArray(o.trays)&&o.trays.length>0&&[o.goal,o.cycle,o.since].every(Number.isFinite)&&o.outs.every(x=>Number.isFinite(x.s)&&(x.e===null||Number.isFinite(x.e)))&&o.trays.every(x=>[x.n,x.set,x.s,x.x].every(Number.isFinite)&&(x.e===null||Number.isFinite(x.e))&&(x.w===undefined||(Number.isFinite(x.w)&&x.w>=0)))&&(o.total===null||Number.isFinite(o.total))&&(o.days===undefined||(Array.isArray(o.days)&&o.days.every(Number.isFinite)))&&(o.amt===undefined||(Array.isArray(o.amt)&&o.amt.every(x=>x&&Number.isFinite(x.d)&&Number.isFinite(x.w)&&x.w>=0)));
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(K));S=valid(o)?o:null}catch(e){}};
 const save=()=>{try{S?localStorage.setItem(K,JSON.stringify(S)):localStorage.removeItem(K);$('warn').hidden=true}catch(e){$('warn').hidden=false}later()};
 const change=(msg,f)=>{hist.push(JSON.stringify(S));hist=hist.slice(-5);f();if(S)S.outs.sort((a,b)=>a.s-b.s);save();render();toast(msg)};
@@ -122,7 +126,10 @@ const forget=()=>{hist=[];$('t-undo').disabled=true;$('toast').hidden=true};
 const undo=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render();toast('되돌렸어요',1)};
 const toast=(m,no)=>{const t=$('toast');t.children[0].textContent=m;t.children[1].hidden=!!no;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,no?2000:6000)};
 const open=()=>S.outs.find(o=>o.e===null),tray=()=>S.trays[S.trays.length-1];
-const outIn=(a,b)=>{const n=Date.now();return S.outs.reduce((t,o)=>t+Math.max(0,Math.min(o.e??n,b)-Math.max(o.s,a)),0)};
+/* 낀 시간만 넣은 날(amt)은 뺀 시각 대신 그날 낀 시간(w)으로 계산한다. 전날 밤에서 넘어온 기록이 있어도 두 번 빼지 않는다 */
+const amtOf=d=>S.amt?.find(x=>x.d===d);
+const outIn=(a,b)=>{const n=Date.now(),lap=(p,q,x)=>Math.max(0,Math.min(q,x.z)-Math.max(p,x.d)),A=(S.amt||[]).filter(x=>x.d<b&&x.d>a-26*HR).map(x=>({d:x.d,z:add(x.d,1),w:x.w}));
+return S.outs.reduce((t,o)=>{const s=Math.max(o.s,a),e=Math.min(o.e??n,b);return e>s?t+e-s-A.reduce((u,x)=>u+lap(s,e,x),0):t},0)+A.reduce((t,x)=>t+Math.max(0,x.z-x.d-x.w)*lap(a,b,x)/(x.z-x.d),0)};
 /* 기록이 있는 날: 앱을 쓰기 시작한 날(since)부터, 그리고 그 전이라도 직접 채운 날(days) */
 const known=t=>t>=S.since||!!S.days?.includes(t);
 const budget=()=>(24-S.goal)*HR;
@@ -155,13 +162,13 @@ $('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.
 /* 장치 교체: 날짜만 고친 교체는 0시로 저장되므로 시각을 보여주지 않는다 */
 const tn=(x,y)=>(x.set>1&&x.set!==y?.set?'추가 '+(x.set-1)+'차 ':'')+x.n+'번';
 const swaps=(a,b)=>S.trays.map((t,i)=>({t,p:S.trays[i-1]})).filter(x=>x.p&&x.t.s>=a&&x.t.s<b).map(({t,p})=>({s:t.s,at:t.s!==d0(t.s),from:tn(p,t),to:tn(t,p)}));
-const drawLog=()=>{const n=Date.now(),a=logDay,b=add(a,1),r=day(a),L=S.outs.filter(o=>o.s<b&&(o.e??n)>a),pc=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100,X=swaps(a,b),M=X.filter(x=>x.at),
+const drawLog=()=>{const n=Date.now(),a=logDay,b=add(a,1),r=day(a),amt=amtOf(a),L=amt?[]:S.outs.filter(o=>o.s<b&&(o.e??n)>a),pc=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100,X=swaps(a,b),M=X.filter(x=>x.at),
 rows=[...L.map(o=>({s:o.s,h:`<button class="li num" data-o="${S.outs.indexOf(o)}"><span>${o.s<a?'전날 ':''}${hm(o.s)} – ${o.e===null?'빼고 있는 중':(o.e>b?'다음 날 ':'')+hm(o.e)}</span><span class="mut">${dur((o.e??n)-o.s)} · 수정</span></button>`})),...X.map(x=>({s:x.s,h:`<div class="li num chg"><span>${x.at?hm(x.s)+' ':''}<b>장치 교체</b></span><b>${x.from} → <b>${x.to}</b></b></div>`}))].sort((x,y)=>x.s-y.s);
 $('v-log').innerHTML=`<div class="row"><button class="ico" data-d="-1" aria-label="이전 날">‹</button><h1 style="font-size:23px">${mdw(a)}</h1><button class="ico" data-d="1" aria-label="다음 날" ${b>n?'disabled':''}>›</button></div>
-${M.length?`<div class="mk num" aria-hidden="true">${M.map((x,i)=>M[i+1]&&pc(M[i+1].s)-pc(x.s)<24?'':`<b style="left:clamp(${x.to.length>4?54:24}px,${pc(x.s)}%,100% - ${x.to.length>4?54:24}px)">${x.to}</b>`).join('')}</div>`:''}<div class="day${r.none?' no':''}">${L.map(o=>`<i style="left:${pc(o.s)}%;width:${pc(o.e??n)-pc(o.s)}%"></i>`).join('')}${b>n?`<u style="width:${100-pc(n)}%"></u>`:''}${M.map(x=>`<s style="left:clamp(2px,${pc(x.s)}%,100% - 2px)"></s>`).join('')}</div><div class="hrs num"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
-${r.none?`<p style="margin-top:22px"><b>아직 채우지 않은 날이에요</b></p><p class="mut">그날의 기록을 채우면 주간 합계와 장치별 누적에도 들어가요.</p>${rows.map(x=>x.h).join('')}<button class="pri" id="l-fill" style="width:100%;min-height:56px;margin-top:16px">이날 기록 채우기</button><button id="l-full" style="width:100%;margin-top:10px">하루 종일 꼈어요</button>`:`<div class="big num"><div><span class="mut">착용</span><b>${dur(r.worn)}</b></div><div><span class="mut">뺀 시간</span><b>${dur(r.out)}</b></div></div>
-${rows.map(x=>x.h).join('')}${L.length?'':'<p class="mut">이날은 뺀 기록이 없어요.</p>'}
-${a<S.since?'<button id="l-fill" style="width:100%;margin-top:16px">이날 기록 한꺼번에 고치기</button>':'<button id="l-add" style="width:100%;margin-top:16px">빠뜨린 기록 추가</button>'}`}`};
+${M.length?`<div class="mk num" aria-hidden="true">${M.map((x,i)=>M[i+1]&&pc(M[i+1].s)-pc(x.s)<24?'':`<b style="left:clamp(${x.to.length>4?54:24}px,${pc(x.s)}%,100% - ${x.to.length>4?54:24}px)">${x.to}</b>`).join('')}</div>`:''}${amt?`<div class="bar" style="height:22px;border-radius:8px;margin-top:20px"><i style="width:${r.worn/(b-a)*100}%"></i></div>`:`<div class="day${r.none?' no':''}">${L.map(o=>`<i style="left:${pc(o.s)}%;width:${pc(o.e??n)-pc(o.s)}%"></i>`).join('')}${b>n?`<u style="width:${100-pc(n)}%"></u>`:''}${M.map(x=>`<s style="left:clamp(2px,${pc(x.s)}%,100% - 2px)"></s>`).join('')}</div><div class="hrs num"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>`}
+${r.none?`<p style="margin-top:22px"><b>아직 채우지 않은 날이에요</b></p><p class="mut">몇 시간 꼈는지만 넣어도 주간 합계와 장치별 누적에 들어가요.</p>${rows.map(x=>x.h).join('')}<button class="pri" id="l-fill" style="width:100%;min-height:56px;margin-top:16px">낀 시간 넣기</button><button id="l-full" style="width:100%;margin-top:10px">하루 종일 꼈어요</button>`:`<div class="big num"><div><span class="mut">착용</span><b>${dur(r.worn)}</b></div><div><span class="mut">뺀 시간</span><b>${dur(r.out)}</b></div></div>
+${rows.map(x=>x.h).join('')}${L.length?'':`<p class="mut">${amt?'낀 시간만 넣은 날이에요.':'이날은 뺀 기록이 없어요.'}</p>`}
+${a<S.since?'<button id="l-fill" style="width:100%;margin-top:16px">이날 기록 고치기</button>':'<button id="l-add" style="width:100%;margin-top:16px">빠뜨린 기록 추가</button>'}`}`};
 const drawWeek=()=>{const n=Date.now(),t=new Date(),m=add(d0(n),-((t.getDay()+6)%7)+wk*7),D=[...Array(7)].map((_,i)=>({t:add(m,i),...day(add(m,i))})),use=D.filter(x=>!x.none),full=use.filter(x=>x.done),sum=use.reduce((s,x)=>s+x.worn,0),avg=full.length?full.reduce((s,x)=>s+x.worn,0)/full.length:0,ok=full.filter(x=>x.ok).length;
 $('v-week').innerHTML=`<div class="row"><button class="ico" data-w="-1" aria-label="이전 주">‹</button><h1 style="font-size:21px">${md(m)} – ${md(add(m,6))}</h1><button class="ico" data-w="1" aria-label="다음 주" ${wk>=0?'disabled':''}>›</button></div>
 <div class="big num"><div><span class="mut">${wk?'일주일 합계':'이번 주 합계'}</span><b>${dur(sum)}</b></div><div><span class="mut">하루 평균</span><b>${full.length?dur(avg):wk?'–':'내일부터'}</b></div></div>
@@ -205,7 +212,7 @@ const want=pt0||B.pink,pink=until(want,to,x=>[bg,card,off].every(y=>far(x,y)>=60
 Object.assign(v,{pink,on:best(pink),pt:until(pink,to,x=>con(x,bg)>=4.5&&con(x,card)>=4.5)});return{m,bg,v,moved:pink!==want}};
 const paint=()=>{const c=colors(),e=document.documentElement;e.dataset.mode=c.m;for(const k of['bg','card','off','ink','line','mut','shell','pink','on','pt'])c.v[k]?e.style.setProperty('--'+k,c.v[k]):e.style.removeProperty('--'+k);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg);return c};
 /* 다 들어가는 화면과 창에 표시한다. 글자를 넣는 동안은 키보드에 가린 곳을 볼 수 있어야 해서 막지 않는다 */
-const fit=()=>{const typing=!!document.activeElement?.matches('input,textarea');for(const e of[document.documentElement,$('dlg')])e.classList.toggle('fit',!typing&&e.scrollHeight<=e.clientHeight+1)};
+const fit=()=>{const typing=!!document.activeElement?.matches('input,textarea');for(const e of[document.documentElement,$('dlg')])e.classList.toggle('fit',!typing&&e.scrollHeight<=(e===document.documentElement?Math.max(e.clientHeight,innerHeight):e.clientHeight)+1)};
 const render=()=>{paint();banner();const v=S?view:'setup';document.documentElement.dataset.v=v;for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
 
 /* 서버 저장(Supabase). 기록은 늘 폰에 먼저 저장하고, 로그인했으면 서버에 복사한다.
@@ -318,17 +325,30 @@ $('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s
 if(o)$('e-del').onclick=()=>{dlg.close();change('삭제했어요',()=>S.outs.splice(S.outs.indexOf(o),1))}};
 const goDay=d=>{logDay=d;view='log';forget();render();scrollTo(0,0)};
 /* 앱을 쓰기 전 하루를 통째로 채우거나 고친다. 12시간이 넘게 뺀 기록과 지금 빼고 있는 기록은 여기서 다루지 않는다 */
-const mark=(d,on)=>{const L=(S.days||[]).filter(x=>x!==d);if(on)L.push(d);L.length?S.days=L.sort((a,b)=>a-b):delete S.days};
-const fillDay=a=>{const b=add(a,1),was=known(a),mine=S.outs.filter(o=>o.s>=a&&o.s<b&&o.e!==null&&o.e-o.s<=12*HR),rest=S.outs.filter(o=>!mine.includes(o)),more=!was&&b<S.since&&!known(b);
-show(`<h2>${mdw(a)}</h2><p class="mut">뺀 시각과 다시 낀 시각을 넣어 주세요. 자정을 넘겨 꼈다면 낀 시각을 그대로 넣으면 돼요.</p><div class="fr mut" aria-hidden="true" style="text-align:center"><span>뺀 시각</span><span>낀 시각</span></div><div id="f-l"></div><button id="f-add" style="width:100%;margin-top:10px">한 줄 더 넣기</button><p class="mut num" id="f-sum" role="status" style="margin-top:14px"></p><p class="err" id="f-err" role="alert"></p><div class="act" style="margin-top:4px">${was?'<button id="f-del">비우기</button>':''}<button data-x>닫기</button><button class="${more?'':'pri'}" id="f-ok">저장</button>${more?'<button class="pri" id="f-next">저장하고 다음 날</button>':''}</div>`);
+const mark=(d,on,w)=>{const put=(k,L,f)=>{L.length?S[k]=L.sort(f):delete S[k]};put('days',[...(S.days||[]).filter(x=>x!==d),...(on?[d]:[])],(a,b)=>a-b);put('amt',[...(S.amt||[]).filter(x=>x.d!==d),...(w===undefined?[]:[{d,w}])],(a,b)=>a.d-b.d)};
+/* 지난 날 채우기: 기본은 그날 낀 시간만 넣는다(fillHours). 뺀 시각과 낀 시각은 원할 때만 넣는다(fillTimes) */
+const ofDay=a=>S.outs.filter(o=>o.s>=a&&o.s<add(a,1)&&o.e!==null&&o.e-o.s<=12*HR);
+const fillDay=a=>known(a)&&!amtOf(a)&&ofDay(a).length?fillTimes(a):fillHours(a);
+const acts=(was,more)=>`<p class="err" id="f-err" role="alert"></p><div class="act" style="margin-top:4px">${was?'<button id="f-del">비우기</button>':''}<button data-x>닫기</button><button class="${more?'':'pri'}" id="f-ok">저장</button>${more?'<button class="pri" id="f-next">저장하고 다음 날</button>':''}</div>`;
+const fillHours=a=>{const b=add(a,1),was=known(a),mine=ofDay(a),more=!was&&b<S.since&&!known(b),w0=was?Math.round(day(a).worn/MIN):null;
+show(`<h2>${mdw(a)}</h2><p class="mut">이날 몇 시간 몇 분 꼈는지만 넣으면 돼요.</p><div class="hm num"><label><input id="h-h" type="number" inputmode="numeric" min="0" max="24" placeholder="${Math.floor(S.goal)}" value="${w0===null?'':Math.floor(w0/60)}"><span>시간</span></label><label><input id="h-m" type="number" inputmode="numeric" min="0" max="59" placeholder="0" value="${w0===null?'':w0%60}"><span>분</span></label></div><p class="mut num" id="f-sum" role="status"></p>${mine.length?'<p class="mut">저장하면 이날의 뺀 시각은 지워지고 낀 시간만 남아요.</p>':''}<button class="txt" id="h-more" style="width:100%;background:none">뺀 시각과 낀 시각으로 넣기</button>${acts(was,more)}`);
+const read=()=>{const x=$('h-h').value.trim(),y=$('h-m').value.trim(),h=+x,m=+y;if($('h-h').validity.badInput||$('h-m').validity.badInput)return'숫자로 넣어 주세요.';if(!x&&!y)return'낀 시간을 넣어 주세요.';if(!(Number.isInteger(h)&&h>=0&&Number.isInteger(m)&&m>=0&&m<60))return'시간은 0에서 24, 분은 0에서 59 사이로 넣어 주세요.';return h*60+m>1440?'하루는 24시간이에요. 낀 시간을 확인해 주세요.':(h*60+m)*MIN};
+const sum=()=>{$('f-err').textContent='';const w=read();$('f-sum').textContent=typeof w==='string'?'':'뺀 시간 '+dur(24*HR-w)};sum();$('h-h').oninput=$('h-m').oninput=sum;
+$('h-more').onclick=()=>fillTimes(a);
+const put=next=>()=>{const w=read();if(typeof w==='string'){$('f-err').textContent=w;return}dlg.close();logDay=next?b:a;
+/* 이날 밤에 빼서 다음 날 낀 기록은 다음 날에 해당하는 부분만 남긴다 */
+change(md(a)+' 기록을 저장했어요',()=>{S.outs=[...S.outs.filter(o=>!mine.includes(o)),...(known(b)?mine.filter(o=>o.e>b).map(o=>({s:b,e:o.e})):[])];mark(a,1,w)});if(next)fillHours(b)};
+$('f-ok').onclick=put(0);if(more)$('f-next').onclick=put(1);if(was)$('f-del').onclick=()=>{dlg.close();change(md(a)+' 기록을 비웠어요',()=>{S.outs=S.outs.filter(o=>!mine.includes(o));mark(a)})}};
+const fillTimes=a=>{const b=add(a,1),was=known(a),full=was&&!amtOf(a),mine=ofDay(a),rest=S.outs.filter(o=>!mine.includes(o)),more=!was&&b<S.since&&!known(b);
+show(`<h2>${mdw(a)}</h2><p class="mut">뺀 시각과 다시 낀 시각을 넣어 주세요. 자정을 넘겨 꼈다면 낀 시각을 그대로 넣으면 돼요.</p><div class="fr mut" aria-hidden="true" style="text-align:center"><span>뺀 시각</span><span>낀 시각</span></div><div id="f-l"></div><button id="f-add" style="width:100%;margin-top:10px">한 줄 더 넣기</button><p class="mut num" id="f-sum" role="status" style="margin-top:14px"></p><button class="txt" id="f-amt" style="width:100%;background:none">낀 시간만 간단히 넣기</button>${acts(was,more)}`);
 const line=o=>{const d=document.createElement('div');d.className='fr num';d.innerHTML=`<input type="time" aria-label="뺀 시각" value="${o?hm(o.s):''}"><input type="time" aria-label="다시 낀 시각" value="${o?hm(o.e):''}"><button class="ico" aria-label="이 줄 지우기">×</button>`;d.o=o;d.querySelector('button').onclick=()=>{d.remove();sum()};d.oninput=sum;$('f-l').append(d);return d};
 const read=()=>{const L=[];for(const d of $('f-l').children){const[x,y]=[...d.querySelectorAll('input')].map(i=>i.value),o=d.o;if(!x&&!y)continue;if(!x||!y)return'뺀 시각과 낀 시각을 모두 넣어 주세요.';
 const s=o&&x===hm(o.s)?o.s:pd(ymd(a)+'T'+x);let e=pd(ymd(a)+'T'+y);if(e<=s)e=pd(ymd(b)+'T'+y);if(o&&s===o.s&&y===hm(o.e))e=o.e;if(e-s>12*HR)return x+'에 빼고 '+y+'에 낀 기록을 확인해 주세요. 12시간이 넘어요.';if(e>Date.now())return'아직 오지 않은 시간이에요.';
 const hit=[...L,...rest].find(k=>k.s<e&&(k.e??Date.now())>s);if(hit)return x+'–'+y+' 기록이 '+hm(hit.s)+'–'+(hit.e?hm(hit.e):'지금')+' 기록과 겹쳐요.';L.push({s,e})}return L};
-const sum=()=>{$('f-err').textContent='';const L=read();if(typeof L==='string'||!L.length){$('f-sum').textContent=typeof L==='string'?'':was?'뺀 기록 없이 하루 종일 낀 날로 저장해요.':'';return}const out=[...L,...rest].reduce((t,o)=>t+Math.max(0,Math.min(o.e??Date.now(),b)-Math.max(o.s,a)),0);$('f-sum').textContent='뺀 시간 '+dur(out)+' · 착용 '+dur(b-a-out)};
-(mine.length?mine:was?[]:[0,0,0]).forEach(o=>line(o||null));sum();$('f-add').onclick=()=>line(null).querySelector('input').focus();
-const put=next=>()=>{const L=read();if(typeof L==='string'||(!L.length&&!was)){$('f-err').textContent=typeof L==='string'?L:'뺀 시각을 넣어 주세요. 한 번도 안 뺐다면 닫고 "하루 종일 꼈어요"를 눌러 주세요.';return}dlg.close();logDay=next?b:a;change(md(a)+' 기록을 저장했어요',()=>{S.outs=[...rest,...L];mark(a,1)});if(next)fillDay(b)};
-$('f-ok').onclick=put(0);if(more)$('f-next').onclick=put(1);if(was)$('f-del').onclick=()=>{dlg.close();change(md(a)+' 기록을 비웠어요',()=>{S.outs=rest;mark(a)})}};
+const sum=()=>{$('f-err').textContent='';const L=read();if(typeof L==='string'||!L.length){$('f-sum').textContent=typeof L==='string'?'':full?'뺀 기록 없이 하루 종일 낀 날로 저장해요.':'';return}const out=[...L,...rest].reduce((t,o)=>t+Math.max(0,Math.min(o.e??Date.now(),b)-Math.max(o.s,a)),0);$('f-sum').textContent='뺀 시간 '+dur(out)+' · 착용 '+dur(b-a-out)};
+(mine.length?mine:full?[]:[0,0,0]).forEach(o=>line(o||null));sum();$('f-add').onclick=()=>line(null).querySelector('input').focus();
+const put=next=>()=>{const L=read();if(typeof L==='string'||(!L.length&&!full)){$('f-err').textContent=typeof L==='string'?L:'뺀 시각을 넣어 주세요. 한 번도 안 뺐다면 "낀 시간만 간단히 넣기"에서 24시간을 넣어 주세요.';return}dlg.close();logDay=next?b:a;change(md(a)+' 기록을 저장했어요',()=>{S.outs=[...rest,...L];mark(a,1)});if(next)fillTimes(b)};
+$('f-amt').onclick=()=>fillHours(a);$('f-ok').onclick=put(0);if(more)$('f-next').onclick=put(1);if(was)$('f-del').onclick=()=>{dlg.close();change(md(a)+' 기록을 비웠어요',()=>{S.outs=rest;mark(a)})}};
 const swap=()=>change(tray().n+1+'번으로 바꿨어요',()=>{const t=tray(),n=Date.now();t.e=n;S.trays.push({n:t.n+1,set:t.set,s:n,e:null,x:0})});
 const editTray=(i=S.trays.length-1)=>{const t=S.trays[i],pr=S.trays[i-1],old=t.e!==null&&t.e<=S.since,w0=t.w===undefined?'':String(+(t.w/HR).toFixed(2));show(`<h2>${t.e===null?'번호·시작일 고치기':t.n+'번 장치 고치기'}</h2><label>장치 번호<input id="n-n" type="number" inputmode="numeric" min="1" value="${t.n}"></label><label>끼기 시작한 날<input id="n-d" type="date" value="${ymd(t.s)}"></label><label id="n-wl">${old?'이 장치를 낀 시간':md(add(S.since,-1))+'까지 낀 시간'} (모르면 비워 두세요)<input id="n-w" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 148.5" value="${w0}"></label><div id="n-dw"><button id="n-days" style="width:100%">날짜별로 채우기</button><p class="mut">날짜별로 채운 날은 그 기록으로 계산해요.</p></div>${old?'<p class="mut">삭제하면 이 장치와 그 앞의 장치가 함께 목록에서 빠져요.</p>':''}<p class="err" id="n-err" role="alert"></p><div class="act">${old?'<button id="n-del">삭제</button>':''}<button data-x>닫기</button><button class="pri" id="n-ok">저장</button></div>`);
 const at=()=>{const v=$('n-d').value;return v===ymd(t.s)?t.s:pd(v)},see=()=>$('n-wl').hidden=$('n-dw').hidden=!(before(at(),t.e)>0);$('n-days').onclick=()=>{let d=d0(t.s);const z=Math.min(t.e??S.since,S.since);while(known(d)&&add(d,1)<z)d=add(d,1);dlg.close();goDay(known(d)?d0(t.s):d)};see();$('n-d').oninput=see;
@@ -356,14 +376,14 @@ const clock=T=>{const N={},k=t=>Math.floor(t/MIN);new Set(T).forEach(t=>N[k(t)]=
 const toText=o=>{const n=Date.now(),outs=o.outs.filter(x=>x.e===null||Math.floor(x.e/1e3)>Math.floor(x.s/1e3)),c=clock(outs.flatMap(x=>[x.s,x.e]).filter(Boolean)),ct=clock(o.trays.map(t=>t.s)),full=t=>ymd(t)+(t===d0(t)?'':' '+ct(t)),L=[document.title+' 백업',dayName(n)+' '+hm(n)+'에 복사','','[설정]','하루 착용 목표: '+o.goal+'시간','교체 주기: '+o.cycle+'일','전체 장치: '+(o.total?o.total+'개':'모름'),'기록 시작일: '+ymd(o.since),'화면: '+(o.mode==='light'?'밝은 색':'어두운 색')];
 if(hex(o.bg))L.push('배경 색: '+o.bg);if(hex(o.pt))L.push('포인트 색: '+o.pt);
 L.push('','[장치]');for(const t of o.trays)L.push((t.set>1?'추가 '+(t.set-1)+'차 ':'')+t.n+'번: '+full(t.s)+' ~ '+(t.e===null?'지금':full(t.e))+(t.x?', 교체일 '+Math.abs(t.x)+'일 '+(t.x>0?'늦춤':'당김'):'')+(t.w===undefined?'':', 기록 시작 전에 낀 시간 '+ +(t.w/HR).toFixed(4)+'시간'));
-L.push('','[뺀 기록]');const D=new Map,own=new Set(o.days||[]);for(const a of own)D.set(a,[]);for(let a=o.since;a<=n;a=add(a,1))D.set(a,[]);for(const x of outs){const a=d0(x.s);D.has(a)||D.set(a,[]);D.get(a).push(x)}
-for(const[a,X]of[...D].sort((x,y)=>x[0]-y[0])){L.push(dayName(a)+(a<o.since&&!own.has(a)?' 채우지 않은 날':X.length?'':' 뺀 기록 없음'));for(const x of X){const k=x.e===null?0:diff(x.s,x.e);L.push('  '+c(x.s)+' ~ '+(x.e===null?'아직 빼고 있음':(k===1?'다음 날 ':k?ymd(x.e)+' ':'')+c(x.e)+' ('+dur(x.e-x.s)+')'))}}
+L.push('','[뺀 기록]');const D=new Map,own=new Set(o.days||[]),amt=new Map((o.amt||[]).map(x=>[x.d,x.w]));for(const a of own)D.set(a,[]);for(let a=o.since;a<=n;a=add(a,1))D.set(a,[]);for(const x of outs){const a=d0(x.s);D.has(a)||D.set(a,[]);D.get(a).push(x)}
+for(const[a,X]of[...D].sort((x,y)=>x[0]-y[0])){L.push(dayName(a)+(a<o.since&&!own.has(a)?' 채우지 않은 날':amt.has(a)?' 낀 시간 '+dur(amt.get(a)):X.length?'':' 뺀 기록 없음'));for(const x of X){const k=x.e===null?0:diff(x.s,x.e);L.push('  '+c(x.s)+' ~ '+(x.e===null?'아직 빼고 있음':(k===1?'다음 날 ':k?ymd(x.e)+' ':'')+c(x.e)+' ('+dur(x.e-x.s)+')'))}}
 return L.join('\n')};
 /* 글을 기록으로 바꾼다. 못 읽으면 어느 줄이 문제인지 문자열로 돌려준다 */
 const fromText=src=>{const o={v:1,goal:NaN,cycle:NaN,total:null,mode:'dark',since:NaN,outs:[],trays:[]},n=Date.now(),DT='(\\d{4}-\\d\\d?-\\d\\d?)(?: +(\\d\\d?:\\d\\d(?::\\d\\d)?))?',TM='(\\d\\d?:\\d\\d(?::\\d\\d)?)',SP='\\s*[~∼〜\\-–—]\\s*';
 const at=(d,t)=>{const[y,m,k]=d.split('-').map(Number),[h,i,c]=(t||'0:0').split(':').map(Number),x=new Date(y,m-1,k,h,i,c||0);return x.getMonth()===m-1&&x.getDate()===k&&h<24&&i<60&&!(c>59)?+x:NaN};
-const tr=RegExp('^(?:추가 *(\\d+)차 *)?(\\d+)번 *: *'+DT+SP+'(?:'+DT+'|지금)(.*)$'),dy=/^(\d{4}-\d\d?-\d\d?)(?: *\([^)]*\))?(?: *(뺀 기록 없음|채우지 않은 날))?$/,ot=RegExp('^'+TM+SP+'(?:(아직 빼고 있음)|(?:(다음 날) +|(\\d{4}-\\d\\d?-\\d\\d?) +)?'+TM+')(?: *\\([^)]*\\))?$');
-let sec='',d='',days=new Set,lines=src.split(/\r?\n/);
+const tr=RegExp('^(?:추가 *(\\d+)차 *)?(\\d+)번 *: *'+DT+SP+'(?:'+DT+'|지금)(.*)$'),dy=/^(\d{4}-\d\d?-\d\d?)(?: *\([^)]*\))?(?: *(뺀 기록 없음|채우지 않은 날|낀 시간 (?=\d)(?:(\d+)시간)? ?(?:(\d+)분)?))?$/,ot=RegExp('^'+TM+SP+'(?:(아직 빼고 있음)|(?:(다음 날) +|(\\d{4}-\\d\\d?-\\d\\d?) +)?'+TM+')(?: *\\([^)]*\\))?$');
+let sec='',d='',days=new Set,amt=new Map,lines=src.split(/\r?\n/);
 for(let i=0;i<lines.length;i++){const l=lines[i].replace(/[\s\u200b]+/g,' ').trim(),bad=w=>(i+1)+'번째 줄'+(w||'을 읽지 못했어요')+': '+l;let m;if(!l)continue;
 if(m=l.match(/^\[(설정|장치|뺀 기록)\]$/)){sec=m[1];continue}if(!sec)continue;
 if(sec==='설정'){const k=l.indexOf(':'),a=l.slice(0,k).trim(),v=l.slice(k+1).trim(),q=parseFloat(v);
@@ -371,7 +391,7 @@ if(a==='하루 착용 목표'&&q>=1&&q<=23.5)o.goal=q;else if(a==='교체 주기
 else if(sec==='장치'){if(!(m=l.match(tr)))return bad();const t={n:+m[2],set:m[1]?+m[1]+1:1,s:at(m[3],m[4]),e:m[5]?at(m[5],m[6]):null,x:0},p=o.trays[o.trays.length-1];let z=m[7];
 z=z.replace(/, *교체일 (\d+)일 (늦춤|당김)/,(_,a,b)=>{t.x=b==='늦춤'?+a:-a;return''}).replace(/, *기록 시작 전에 낀 시간 (\d+(?:\.\d+)?)시간/,(_,a)=>{t.w=Math.round(a*HR);return''});
 if(z.trim()||!t.n||Number.isNaN(t.s)||Number.isNaN(t.e))return bad();if(t.s>n||(t.e!==null&&(t.e<=t.s||t.e>n)))return bad('의 날짜를 확인해 주세요');if(p&&(p.e===null||p.e>t.s))return bad('이 앞 장치와 날짜가 겹쳐요');o.trays.push(t)}
-else if(m=l.match(dy)){d=m[1];if(!(at(d)<=n))return bad('의 날짜를 확인해 주세요');if(m[2]!=='채우지 않은 날')days.add(at(d))}
+else if(m=l.match(dy)){d=m[1];if(!(at(d)<=n))return bad('의 날짜를 확인해 주세요');if(m[2]!=='채우지 않은 날')days.add(at(d));if(m[2]?.startsWith('낀 시간')){const h=+(m[3]||0),k=+(m[4]||0);if(k>59||h*60+k>1440)return bad('의 낀 시간을 확인해 주세요');if(at(d)>=o.since)return bad('은 기록 시작일 전에만 낀 시간으로 적을 수 있어요');amt.set(at(d),(h*60+k)*MIN)}}
 else{if(!d||!(m=l.match(ot)))return bad();const s=at(d,m[1]),e=m[2]?null:m[3]?at(ymd(add(at(d),1)),m[5]):at(m[4]||d,m[5]);if(Number.isNaN(s)||Number.isNaN(e))return bad();if(s>n||(e!==null&&(e<=s||e>n+MIN)))return bad('의 시각을 확인해 주세요');o.outs.push({s,e,l:bad('이 다른 기록과 겹쳐요')})}}
 if(!sec)return'백업 내용이 아니에요. 전체를 복사했는지 확인해 주세요.';
 if(![o.goal,o.cycle,o.since].every(Number.isFinite)||!o.trays.length)return'빠진 내용이 있어요. 전체를 복사했는지 확인해 주세요.';
@@ -379,7 +399,7 @@ if(o.trays[o.trays.length-1].e!==null)return'지금 끼고 있는 장치가 없�
 o.outs.sort((a,b)=>a.s-b.s);for(let i=1;i<o.outs.length;i++){const a=o.outs[i-1],b=o.outs[i];if(a.e===null||a.e>b.s)return b.l}
 o.outs.forEach(x=>delete x.l);
 /* 기록 시작일 전에 직접 채운 날. 전날 밤에 빼서 넘어온 기록만 있는 날은 넣지 않는다 */
-days=[...days].filter(a=>a<o.since).sort((a,b)=>a-b);if(days.length)o.days=days;return o};
+days=[...days].filter(a=>a<o.since).sort((a,b)=>a-b);if(days.length)o.days=days;if(amt.size)o.amt=[...amt].sort((a,b)=>a[0]-b[0]).map(([d,w])=>({d,w}));return o};
 const row=(t,sub,right)=>`<div class="set"><span>${t}${sub}</span>${right}</div>`,sub=(id,t)=>`<span class="mut" id="${id}">${t}</span>`,field=(id,t,unit,v,extra)=>`<label class="set"><span>${t} <span class="mut" style="display:inline">(${unit})</span></span><input id="${id}" type="number" value="${v}" ${extra}></label>`;
 /* 로그인했으면 기록이 서버에 있으므로 백업 기능은 보이지 않는다 */
 const settings=()=>{const on=auth();show(`<h2>설정</h2>${field('g-g','하루 착용 목표','시간',S.goal,'inputmode="decimal" step="0.5"')}${field('g-c','교체 주기','일',S.cycle,'inputmode="numeric"')}${field('g-t','전체 장치','개',S.total??'','inputmode="numeric" placeholder="모름"')}${row('화면 색','','<button id="g-m">바꾸기</button>')}${SB&&KEY?row('서버 저장',sub('g-net',state()),`<button id="g-c2">${on?'로그아웃':'로그인'}</button>`):''}${on?row('비밀번호','','<button id="g-pw">바꾸기</button>'):row('백업',sub('g-msg','읽을 수 있는 글로 복사해요.'),'<span class="two"><button id="g-b">복사</button><button id="g-r">불러오기</button></span>')+'<textarea id="g-x" rows="4" readonly hidden aria-label="백업 내용" style="margin-top:12px"></textarea>'}<p class="err" id="g-err" role="alert"></p><div class="act" style="margin-top:0"><button data-x>닫기</button><button class="pri" id="g-ok">저장</button></div>`);
@@ -408,6 +428,6 @@ addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});d
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 /* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
 try{localStorage.removeItem(H)}catch(e){}
-load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.dataset.app='';load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><!--SW--></body></html>
