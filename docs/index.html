@@ -9,7 +9,10 @@
 :root[data-mode=light]{color-scheme:light;--bg:#fff;--card:#f7eff2;--line:#e6d6dc;--ink:#22151b;--mut:#74616a;--pink:#d91e66;--on:#fff;--off:#e2d3d9;--shell:#22151b14}
 *{box-sizing:border-box;min-width:0}
 /* 넘치는 만큼만 스크롤한다: 끝을 지나 끌려가지 않고, 옆으로 움직이지 않고, 다 들어가면(.fit) 아예 움직이지 않는다 */
-html{background:var(--bg);overflow-x:hidden}html,dialog,textarea{overscroll-behavior:none}html,dialog{touch-action:pan-y pinch-zoom}html.fit,dialog.fit{touch-action:pinch-zoom}
+html{background:var(--bg)}html,dialog,textarea{overscroll-behavior:none}
+/* 아이폰 홈 화면 앱은 켤 때 화면 높이를 시계 자리만큼 짧게 잡아 아래가 빈다. 문서가 그보다 길면 iOS가 화면 끝까지 늘려 주므로 문서 높이를 실제 화면에 맞춘다. svh는 늘어난 뒤에도 짧은 값 그대로다 */
+:root{--full:100svh}[data-app]{--full:min(100lvh,calc(100svh + env(safe-area-inset-top)))}html{min-height:var(--full)}
+html,dialog{touch-action:pan-y pinch-zoom}html.fit,dialog.fit{touch-action:pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 77px)}
 h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:18px;margin:28px 0 8px}p{margin:6px 0}
@@ -30,7 +33,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}
 .now{margin-top:clamp(14px,3svh,32px)}.now b{display:block;font-size:clamp(26px,8.4vw,34px);line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
 .now .bar{display:flex;height:10px;border-radius:5px;margin-top:8px}#t-n{font-size:24px}.bar .est{opacity:.45}
 /* 오늘 화면은 한 화면에 맞춘다: 치아 그림이 남는 높이만큼 커지고, 가장 작아도 넘치면 스크롤된다 */
-[data-v=today] main{display:flex;flex-direction:column;min-height:100svh;padding-bottom:calc(env(safe-area-inset-bottom) + 69px)}#v-today{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+[data-v=today] main{display:flex;flex-direction:column;min-height:var(--full);padding-bottom:calc(env(safe-area-inset-bottom) + 69px)}#v-today{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 [data-v=setup] main{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .gauge{flex:1 0 176px;max-height:310px;margin-top:clamp(12px,2.4svh,28px);container-type:size;display:grid;place-items:center}
 .arch{position:relative;width:min(100cqw,119cqh,370px);container-type:inline-size}.arch svg{display:block;width:100%}
@@ -205,7 +208,7 @@ const want=pt0||B.pink,pink=until(want,to,x=>[bg,card,off].every(y=>far(x,y)>=60
 Object.assign(v,{pink,on:best(pink),pt:until(pink,to,x=>con(x,bg)>=4.5&&con(x,card)>=4.5)});return{m,bg,v,moved:pink!==want}};
 const paint=()=>{const c=colors(),e=document.documentElement;e.dataset.mode=c.m;for(const k of['bg','card','off','ink','line','mut','shell','pink','on','pt'])c.v[k]?e.style.setProperty('--'+k,c.v[k]):e.style.removeProperty('--'+k);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg);return c};
 /* 다 들어가는 화면과 창에 표시한다. 글자를 넣는 동안은 키보드에 가린 곳을 볼 수 있어야 해서 막지 않는다 */
-const fit=()=>{const typing=!!document.activeElement?.matches('input,textarea');for(const e of[document.documentElement,$('dlg')])e.classList.toggle('fit',!typing&&e.scrollHeight<=e.clientHeight+1)};
+const fit=()=>{const typing=!!document.activeElement?.matches('input,textarea');for(const e of[document.documentElement,$('dlg')])e.classList.toggle('fit',!typing&&e.scrollHeight<=(e===document.documentElement?Math.max(e.clientHeight,innerHeight):e.clientHeight)+1)};
 const render=()=>{paint();banner();const v=S?view:'setup';document.documentElement.dataset.v=v;for(const x of['setup','today','log','week','tray'])$('v-'+x).hidden=x!==v;$('nav').hidden=!S;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(S)({today:tick,log:drawLog,week:drawWeek,tray:drawTray})[v]()};
 
 /* 서버 저장(Supabase). 기록은 늘 폰에 먼저 저장하고, 로그인했으면 서버에 복사한다.
@@ -408,6 +411,6 @@ addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});d
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 /* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
 try{localStorage.removeItem(H)}catch(e){}
-load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.dataset.app='';load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync();setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
 }
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
