@@ -13,7 +13,7 @@ if(u.pathname==='/auth/v1/logout')return r.fulfill({status:204,headers:H});
 const give=id=>{srv.n++;ids['r'+srv.n]=ids['Bearer a'+srv.n]=id;srv.at.add('Bearer a'+srv.n);srv.rt.add('r'+srv.n);return out(200,{access_token:'a'+srv.n,refresh_token:'r'+srv.n,expires_in:3600,user:{id}})};
 if(u.pathname==='/auth/v1/user'){const id=ids[q.headers().authorization],k=Object.values(users).find(x=>x[1]===id);assert.equal(m,'PUT');assert.equal(body.current_password,k[0]);if(body.password===k[0])return out(422,{error_code:'same_password'});k[0]=body.password;return out(200,{id})}
 if(u.pathname==='/auth/v1/token'){let id=null;if(body.password){const k=users[body.email];id=k&&k[0]===body.password?k[1]:null}else{/* 답을 못 받고 앱이 닫힌 경우를 위해 Supabase는 바로 앞 토큰도 받아 준다 */const t=body.refresh_token;if(srv.rt.delete(t)||srv.rt.has(kid[t])){id=ids[t];kid[t]='r'+(srv.n+1)}}const ok=id;if(!ok)return out(400,{error_code:body.password?'invalid_credentials':'refresh_token_not_found'});return give(id)}
-assert.equal(u.pathname,'/rest/v1/aligner_records');if(!srv.at.has(q.headers().authorization))return out(401,{});
+if(u.pathname.startsWith('/rest/v1/rpc/aligner_push_'))return out(404,{});assert.equal(u.pathname,'/rest/v1/aligner_records');if(!srv.at.has(q.headers().authorization))return out(401,{});
 const rev=u.searchParams.get('rev'),reply=(s,j)=>srv.mode==='lost'?r.abort():out(s,j);
 const me=ids[q.headers().authorization],row=srv.rows[me];if(m!=='POST')assert.equal(u.searchParams.get('user_id'),'eq.'+me);
 if(m==='GET')return out(200,row?[row]:[]);
