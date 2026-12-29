@@ -59,7 +59,7 @@ dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
 .hm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}.hm label{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}.hm input{flex:1;width:0;min-height:60px;margin:0;font-size:26px;font-weight:700;text-align:center}.hm input::placeholder{color:var(--mut);opacity:.5}.hm span{flex:none}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}.fr input{text-align:center;padding:9px 6px}dialog .fr button{background:none;color:var(--mut)}
-.waits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.waits button{min-height:52px;padding:4px 2px;font-size:14px;line-height:1.3}.waits span{display:block;font-size:13px;color:var(--mut)}.waits [aria-pressed=true]{background:var(--pink);color:var(--on);font-weight:700}.waits [aria-pressed=true] span{color:inherit;font-weight:400}
+.waits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.waits button{min-height:52px;padding:4px 2px;font-size:14px;line-height:1.3}.clock{display:flex;align-items:center;gap:8px;margin-top:14px}.clock label{flex:1;margin:0}.clock input{width:142px;flex:none;text-align:center}.clock button{flex:none;width:64px}.waits span{display:block;font-size:13px;color:var(--mut)}.waits [aria-pressed=true]{background:var(--pink);color:var(--on);font-weight:700}.waits [aria-pressed=true] span{color:inherit;font-weight:400}
 .how{margin:10px 0;padding-left:1.4em}.how li{margin:6px 0}.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
 dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line),0 -8px 40px #0006}
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}dialog .sw button{padding:0;border:1px solid var(--mut);background:var(--c)}.sw button[aria-pressed=true],.pick.on input{outline:3px solid var(--ink);outline-offset:2px}
@@ -158,7 +158,7 @@ $('shell').style.opacity=o?0:1;const f=budget()?Math.max(0,left)/budget()*14:0;
 teeth.forEach((e,i)=>{const q=Math.max(0,Math.min(1,f-i));e.style.fill=q?`color-mix(in srgb,var(--pink) ${Math.round(25+q*75)}%,var(--off))`:'var(--off)'});
 $('go').textContent=o?'다시 꼈어요':'지금 뺐어요';
 document.querySelectorAll('[data-ago]').forEach(b=>{const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
-$('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length;const al=o&&alarm().on,m=al&&want();$('t-al').hidden=!al;if(al)$('t-al').textContent=m?hm(o.s+m*MIN)+' 알림':'알림 없음'};
+$('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length;const al=o&&alarm().on,m=al&&want();$('t-al').hidden=!al;if(al)$('t-al').textContent=m?hm(dueAt(o))+' 알림':'알림 없음'};
 
 /* 장치 교체: 날짜만 고친 교체는 0시로 저장되므로 시각을 보여주지 않는다 */
 const tn=(x,y)=>(x.set>1&&x.set!==y?.set?'추가 '+(x.set-1)+'차 ':'')+x.n+'번';
@@ -303,10 +303,13 @@ show(`<h2>어느 기록을 쓸까요?</h2><p class="mut">폰과 서버에 서로
 $('h-l').onclick=pick(mine);
 $('h-s').onclick=pick(()=>{adopt(uid,row,1);toast('서버의 기록을 불러왔어요')})};
 /* 알림(웹 푸시): 뺀 지 정해 둔 시간이 지나면 서버가 한 번 보낸다. 서버는 저장된 기록을 보고 판단하므로 로그인해야 쓸 수 있다.
-   켜고 끄기와 시간은 기기마다 따로 정하고 aligner.v1.push에 둔다: { uid, on, min:기본 시간(분), once:{ s:뺀 시각, m:이번에만 쓸 시간(분), 0이면 안 받음 }, srv:서버에 알린 시간, redo:다시 보내야 함 }. 서버 쪽은 supabase/push.sql */
+   켜고 끄기와 시간은 기기마다 따로 정하고 aligner.v1.push에 둔다: { uid, on, min:기본 시간(분), once:{ s:뺀 시각, m:이번에만 쓸 시간(분), 0이면 안 받음, t:시각으로 정했으면 그 시각 }, srv:서버에 알린 시간, redo:다시 보내야 함 }. 서버 쪽은 supabase/push.sql */
 const P='aligner.v1.push',/* 1시간까지 5분, 2시간까지 10분, 5시간까지 30분 간격. 예전 간격으로 고른 값(예: 130분)도 목록에 넣어 그대로 쓴다 */waits=(...own)=>{const L=new Set(own);for(let m=10;m<=300;m+=m<60?5:m<120?10:30)L.add(m);return[...L].sort((a,b)=>a-b)},alarm=()=>{const v=ls(P),a=acct();return{on:!!(v&&a&&v.on&&v.uid===a.uid),min:v?.min>=10&&v.min<=300?v.min:60}};
 /* 지금 서버가 알고 있어야 할 시간. 이번에 고른 시간은 그 기록을 빼고 있는 동안만 쓰고, 끼면 기본 시간으로 돌아간다 */
 const want=(min=alarm().min)=>{const o=S&&open(),c=ls(P)?.once;return o&&c&&c.s===o.s?c.m:min};
+const dueAt=o=>{const c=ls(P)?.once;return c&&c.s===o.s&&c.t?c.t:o.s+want()*MIN};
+/* 시각을 뺀 뒤 몇 분인지로 바꾼다. 서버는 1분마다 보므로 내림해야 그 시각 정각에 온다 */
+const gap=(s,t)=>Math.floor((t-s)/MIN);
 const canPush=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const rpc=async(name,body)=>{const go=t=>http('/rest/v1/rpc/aligner_push_'+name,'POST',body,t);let t=await token(),r=await go(t);if(r.s===401)r=await go(await token(t));if(r.s>=300||!r.j)throw r.s>=500?'off':'bad';return r.j};
 const bytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -320,10 +323,13 @@ if(auth()?.uid!==uid)throw'stop';const x={...ls(P),uid,on:1,min,srv:w};if(x.redo
 let settling=false,pkey=null;
 const settle=async()=>{const off=()=>{const a=alarm(),v=ls(P);return!a.on||!auth()||unsent()||!canPush()||Notification.permission!=='granted'||(want()===v.srv&&!v.redo)};if(settling||off())return;settling=true;try{const reg=await navigator.serviceWorker.ready;pkey=pkey||await rpc('key',{});for(let i=0;i<4&&!off();i++)await enlist(reg,pkey,alarm().min)}catch(e){}settling=false};
 /* 뺄 때마다 이번 알림 시간을 고른다. 고르지 않고 닫으면 기본 시간에 온다 */
-const askWait=()=>{const o=open(),a=alarm();if(!o||!a.on)return;const n=Date.now(),w=want(),at=m=>o.s+m*MIN,L=waits(a.min,w||a.min).filter(m=>at(m)>n);
-show(`<h2>언제 알려 드릴까요?</h2><p class="mut num">${hm(o.s)}에 뺐어요. ${w&&at(w)>n?`고르지 않으면 ${hm(at(w))}에 알려 드려요.`:w?'알림 시간이 지났어요. 더 늦은 시간을 고르면 한 번 더 알려 드려요.':'이번에는 알림을 받지 않기로 했어요.'}</p><div class="waits num">${L.map(m=>`<button data-m="${m}" aria-pressed="${m===w}">${dur(m*MIN)}<span>${hm(at(m))}</span></button>`).join('')}</div><button class="txt" data-m="0" style="width:100%;background:none;margin-top:6px">이번에는 알림 안 받기</button><div class="act" style="margin-top:4px"><button data-x style="flex:1">닫기</button></div>`);dlg.className='ask';
-dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=+b.dataset.m,v=ls(P);dlg.close();if(open()!==o)return;if(m&&at(m)<=Date.now())return toast('이미 지난 시간이에요. 다시 골라 주세요',1);
-ls(P,{...v,once:{s:o.s,m},...(m&&(!w||at(w)<=Date.now())?{redo:Date.now()}:{})});tick();toast(m?hm(at(m))+'에 알려 드릴게요':'이번에는 알리지 않을게요',1);sync()})};
+const askWait=()=>{const o=open(),a=alarm();if(!o||!a.on)return;const n=Date.now(),w=want(),due=dueAt(o),c=ls(P)?.once,byTime=!!(w&&c?.s===o.s&&c.t),at=m=>o.s+m*MIN,L=waits(a.min,w&&!byTime?w:a.min).filter(m=>at(m)>n);
+show(`<h2>언제 알려 드릴까요?</h2><p class="mut num">${hm(o.s)}에 뺐어요. ${w&&due>n?`고르지 않으면 ${hm(due)}에 알려 드려요.`:w?'알림 시간이 지났어요. 더 늦은 시간을 고르면 한 번 더 알려 드려요.':'이번에는 알림을 받지 않기로 했어요.'}</p><div class="waits num">${L.map(m=>`<button data-m="${m}" aria-pressed="${!byTime&&m===w}">${dur(m*MIN)}<span>${hm(at(m))}</span></button>`).join('')}</div><form class="clock num" id="a-f"><label for="a-t">시각으로 정하기</label><input id="a-t" type="time" value="${hm(w&&due>n?due:n+HR)}" required><button class="${byTime?'pri':''}">받기</button></form><p class="err" id="a-err" role="alert" hidden></p><div class="act"><button data-m="0" style="flex:1">이번에는 안 받기</button><button data-x style="flex:1">닫기</button></div>`);dlg.classList.add('ask');
+const pick=(m,t)=>{const v=ls(P);dlg.close();if(open()!==o)return;const z=t||at(m);if(m&&z<=Date.now())return toast('이미 지난 시간이에요. 다시 골라 주세요',1);
+ls(P,{...v,once:{s:o.s,m,...(t?{t}:{})},...(m&&(!w||due<=Date.now())?{redo:Date.now()}:{})});tick();toast(m?hm(z)+'에 알려 드릴게요':'이번에는 알리지 않을게요',1);sync()};
+dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pick(+b.dataset.m));
+/* 이미 지난 시각이면 다음 날로 본다 */
+$('a-f').onsubmit=e=>{e.preventDefault();const v=$('a-t').value,now=Date.now();let t=pd(ymd(now)+'T'+v);if(t<=now)t=pd(ymd(add(d0(now),1))+'T'+v);const m=gap(o.s,t);if(m>=10&&m<=720)return pick(m,t);$('a-err').hidden=false;$('a-err').textContent=`${hm(Math.max(n,o.s+10*MIN)+MIN)}부터 ${hm(at(720))} 사이로 정해 주세요.`}};
 /* 끄면 폰의 연결부터 끊는다. 서버에 알리지 못해도 알림은 오지 않고, 서버는 다음에 보낼 때 지운다 */
 const quiet=async()=>{const{once,redo,srv,...v}=ls(P)||{};ls(P,{...v,on:0});if(!canPush())return;const s=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(!s)return;const e=s.endpoint,told=auth()&&rpc('off',{p_endpoint:e}).catch(()=>{});await s.unsubscribe();await told};
 /* 앱을 열 때마다 연결이 살아 있는지 보고 이어 준다 */
@@ -361,7 +367,7 @@ const nud=k=>`<div class="nudge">${[-10,-5,5,10].map(m=>`<button data-k="${k}" d
 const editOut=(o,base)=>{const n=Date.now(),isNew=!o,op=o&&o.e===null,s=o?o.s:base-15*MIN,e=o?(o.e??n):base;
 show(`<h2>${isNew?'빠뜨린 기록 추가':op?'빼고 있는 기록':'기록 수정'}</h2><label>뺀 시간<input type="datetime-local" id="e-s" value="${loc(s)}"></label>${nud('e-s')}<label>다시 낀 시간${op?' (아직 빼고 있으면 비워 두세요)':''}<input type="datetime-local" id="e-e" value="${op?'':loc(e)}"></label>${nud('e-e')}<p class="err" id="e-err" role="alert"></p><div class="act">${o?'<button id="e-del">삭제</button>':''}<button data-x>닫기</button><button class="pri" id="e-ok">저장</button></div>`);
 dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.k);i.value=loc((i.value?pd(i.value):Date.now())+b.dataset.m*MIN)});
-$('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();const v=ls(P);if(o&&v?.once?.s===o.s)ls(P,{...v,once:{...v.once,s:s2}});change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
+$('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();const v=ls(P);if(o&&v?.once?.s===o.s)ls(P,{...v,once:{...v.once,s:s2,...(v.once.t?{m:Math.max(10,Math.min(720,gap(s2,v.once.t)))}:{})}});change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
 if(o)$('e-del').onclick=()=>{dlg.close();change('삭제했어요',()=>S.outs.splice(S.outs.indexOf(o),1))}};
 const goDay=d=>{logDay=d;view='log';forget();render();scrollTo(0,0)};
 /* 앱을 쓰기 전 하루를 통째로 채우거나 고친다. 12시간이 넘게 뺀 기록과 지금 빼고 있는 기록은 여기서 다루지 않는다 */
