@@ -157,7 +157,8 @@ const s=o?Math.floor((n-o.s)/1e3):0;$('t-s').textContent=o?'빼고 있는 지 '+
 $('shell').style.opacity=o?0:1;const f=budget()?Math.max(0,left)/budget()*14:0;
 teeth.forEach((e,i)=>{const q=Math.max(0,Math.min(1,f-i));e.style.fill=q?`color-mix(in srgb,var(--pink) ${Math.round(25+q*75)}%,var(--off))`:'var(--off)'});
 $('go').textContent=o?'다시 꼈어요':'지금 뺐어요';
-document.querySelectorAll('[data-ago]').forEach(b=>{const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
+/* 뺄 때는 10분·30분 전, 낄 때는 5분·10분 전 */
+document.querySelectorAll('[data-ago]').forEach((b,i)=>{b.dataset.ago=(o?[5,10]:[10,30])[i];const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
 $('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length;const al=o&&alarm().on,m=al&&want();$('t-al').hidden=!al;if(al)$('t-al').textContent=m?hm(dueAt(o))+' 알림':'알림 없음'};
 
 /* 장치 교체: 날짜만 고친 교체는 0시로 저장되므로 시각을 보여주지 않는다 */
@@ -323,11 +324,13 @@ if(auth()?.uid!==uid)throw'stop';const x={...ls(P),uid,on:1,min,srv:w};if(x.redo
 let settling=false,pkey=null;
 const settle=async()=>{const off=()=>{const a=alarm(),v=ls(P);return!a.on||!auth()||unsent()||!canPush()||Notification.permission!=='granted'||(want()===v.srv&&!v.redo)};if(settling||off())return;settling=true;try{const reg=await navigator.serviceWorker.ready;pkey=pkey||await rpc('key',{});for(let i=0;i<4&&!off();i++)await enlist(reg,pkey,alarm().min)}catch(e){}settling=false};
 /* 뺄 때마다 이번 알림 시간을 고른다. 고르지 않고 닫으면 기본 시간에 온다 */
-const askWait=()=>{const o=open(),a=alarm();if(!o||!a.on)return;const n=Date.now(),w=want(),due=dueAt(o),c=ls(P)?.once,byTime=!!(w&&c?.s===o.s&&c.t),at=m=>o.s+m*MIN,L=waits(a.min,w&&!byTime?w:a.min).filter(m=>at(m)>n);
-show(`<h2>언제 알려 드릴까요?</h2><p class="mut num">${hm(o.s)}에 뺐어요. ${w&&due>n?`고르지 않으면 ${hm(due)}에 알려 드려요.`:w?'알림 시간이 지났어요. 더 늦은 시간을 고르면 한 번 더 알려 드려요.':'이번에는 알림을 받지 않기로 했어요.'}</p><div class="waits num">${L.map(m=>`<button data-m="${m}" aria-pressed="${!byTime&&m===w}">${dur(m*MIN)}<span>${hm(at(m))}</span></button>`).join('')}</div><form class="clock num" id="a-f"><label for="a-t">시각으로 정하기</label><input id="a-t" type="time" value="${hm(w&&due>n?due:n+HR)}" required><button class="${byTime?'pri':''}">받기</button></form><p class="err" id="a-err" role="alert" hidden></p><div class="act"><button data-m="0" style="flex:1">이번에는 안 받기</button><button data-x style="flex:1">닫기</button></div>`);dlg.classList.add('ask');
+const askWait=()=>{const o=open(),a=alarm();if(!o||!a.on)return;const n=Date.now(),w=want(),due=dueAt(o),c=ls(P)?.once,byTime=!!(w&&c?.s===o.s&&c.t),at=m=>o.s+m*MIN,L=waits(a.min,w&&!byTime?w:a.min).filter(m=>at(m)>n),fold=L.some(m=>m<=60)&&L.some(m=>m>60)&&!(w>60&&!byTime);
+show(`<h2>언제 알려 드릴까요?</h2><p class="mut num">${hm(o.s)}에 뺐어요. ${w&&due>n?`고르지 않으면 ${hm(due)}에 알려 드려요.`:w?'알림 시간이 지났어요. 더 늦은 시간을 고르면 한 번 더 알려 드려요.':'이번에는 알림을 받지 않기로 했어요.'}</p><div class="waits num">${L.map(m=>`<button data-m="${m}" ${fold&&m>60?'hidden ':''}aria-pressed="${!byTime&&m===w}">${dur(m*MIN)}<span>${hm(at(m))}</span></button>`).join('')}${fold?'<button id="a-more">1시간<br>넘게 ▾</button>':''}</div><form class="clock num" id="a-f"><label for="a-t">시각으로 정하기</label><input id="a-t" type="time" value="${hm(w&&due>n?due:n+HR)}" required><button class="${byTime?'pri':''}">받기</button></form><p class="err" id="a-err" role="alert" hidden></p><div class="act"><button data-m="0" style="flex:1">이번에는 안 받기</button><button data-x style="flex:1">닫기</button></div>`);dlg.classList.add('ask');
 const pick=(m,t)=>{const v=ls(P);dlg.close();if(open()!==o)return;const z=t||at(m);if(m&&z<=Date.now())return toast('이미 지난 시간이에요. 다시 골라 주세요',1);
 ls(P,{...v,once:{s:o.s,m,...(t?{t}:{})},...(m&&(!w||due<=Date.now())?{redo:Date.now()}:{})});tick();toast(m?hm(z)+'에 알려 드릴게요':'이번에는 알리지 않을게요',1);sync()};
 dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pick(+b.dataset.m));
+/* 1시간이 넘는 시간은 접어 둔다. 지금 정해진 시간이 1시간을 넘거나 1시간 안의 시간이 다 지났으면 처음부터 펼친다 */
+if(fold)$('a-more').onclick=()=>{$('a-more').hidden=true;dlg.querySelectorAll('.waits [hidden][data-m]').forEach(b=>b.hidden=false)};
 /* 이미 지난 시각이면 다음 날로 본다 */
 $('a-f').onsubmit=e=>{e.preventDefault();const v=$('a-t').value,now=Date.now();let t=pd(ymd(now)+'T'+v);if(t<=now)t=pd(ymd(add(d0(now),1))+'T'+v);const m=gap(o.s,t);if(m>=10&&m<=720)return pick(m,t);$('a-err').hidden=false;$('a-err').textContent=`${hm(Math.max(n,o.s+10*MIN)+MIN)}부터 ${hm(at(720))} 사이로 정해 주세요.`}};
 /* 끄면 폰의 연결부터 끊는다. 서버에 알리지 못해도 알림은 오지 않고, 서버는 다음에 보낼 때 지운다 */
