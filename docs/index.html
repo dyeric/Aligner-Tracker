@@ -59,6 +59,7 @@ dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:21px}dialog
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}.nudge button{font-size:14px;padding:4px}
 .hm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}.hm label{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}.hm input{flex:1;width:0;min-height:60px;margin:0;font-size:26px;font-weight:700;text-align:center}.hm input::placeholder{color:var(--mut);opacity:.5}.hm span{flex:none}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px}.fr input{text-align:center;padding:9px 6px}dialog .fr button{background:none;color:var(--mut)}
+.waits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.waits button{min-height:52px;padding:4px 2px;font-size:14px;line-height:1.3}.waits span{display:block;font-size:13px;color:var(--mut)}.waits [aria-pressed=true]{background:var(--pink);color:var(--on);font-weight:700}.waits [aria-pressed=true] span{color:inherit;font-weight:400}
 .how{margin:10px 0;padding-left:1.4em}.how li{margin:6px 0}.act{display:flex;gap:8px;margin-top:16px}.act .pri{flex:1}.err{color:var(--pt);font-size:15px;min-height:1.5em}
 dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line),0 -8px 40px #0006}
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}dialog .sw button{padding:0;border:1px solid var(--mut);background:var(--c)}.sw button[aria-pressed=true],.pick.on input{outline:3px solid var(--ink);outline-offset:2px}
@@ -97,7 +98,7 @@ dialog.see::backdrop{background:none}dialog.see{box-shadow:0 0 0 1px var(--line)
   <div><button class="pri" id="go"></button>
   <div class="trip"><button data-ago="10"></button><button data-ago="30"></button><button id="t-man">시간 직접<br>입력</button></div></div>
   <div class="note" id="t-long" hidden>한참 빼고 있어요. 이미 꼈다면 위 버튼으로 낀 시간을 맞춰 주세요.</div>
-  <div class="row" style="margin-top:4px"><span class="mut num" id="t-w"></span><button class="txt" id="t-undo">되돌리기</button></div>
+  <div class="row" style="margin-top:4px"><span class="mut num" id="t-w"></span><button class="txt num" id="t-al" style="color:var(--pt)" hidden></button><button class="txt" id="t-undo">되돌리기</button></div>
 </section>
 <section id="v-log" hidden></section><section id="v-week" hidden></section><section id="v-tray" hidden></section>
 </main>
@@ -157,7 +158,7 @@ $('shell').style.opacity=o?0:1;const f=budget()?Math.max(0,left)/budget()*14:0;
 teeth.forEach((e,i)=>{const q=Math.max(0,Math.min(1,f-i));e.style.fill=q?`color-mix(in srgb,var(--pink) ${Math.round(25+q*75)}%,var(--off))`:'var(--off)'});
 $('go').textContent=o?'다시 꼈어요':'지금 뺐어요';
 document.querySelectorAll('[data-ago]').forEach(b=>{const at=n-b.dataset.ago*MIN;const h=b.dataset.ago+'분 전에<br>'+(o?'꼈어요':'뺐어요');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.disabled=o?at<=o.s:!!check(at,null)});
-$('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length};
+$('t-long').hidden=!o||n-o.s<90*MIN;$('t-w').textContent='오늘 착용 '+dur(d.worn);$('t-undo').disabled=!hist.length;const al=o&&alarm().on,m=al&&want();$('t-al').hidden=!al;if(al)$('t-al').textContent=m?hm(o.s+m*MIN)+' 알림':'알림 없음'};
 
 /* 장치 교체: 날짜만 고친 교체는 0시로 저장되므로 시각을 보여주지 않는다 */
 const tn=(x,y)=>(x.set>1&&x.set!==y?.set?'추가 '+(x.set-1)+'차 ':'')+x.n+'번';
@@ -253,7 +254,7 @@ if(x&&c===canon(S)){done(uid,row.rev,x);return}
 if(!x||(m.rev&&!dirty)){if(dlg.open){net='wait';return}adopt(uid,row);return}
 if(m.tried&&c===canon(JSON.parse(m.tried))){done(uid,row.rev,m.tried);continue}
 pend={uid,row};net='ask';return}};
-const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}};
+const sync=async()=>{if(!auth())return;if(busy){again=true;return}busy=true;clearTimeout(syncT);try{net='';await step()}catch(e){net=typeof e==='string'?e:'bad'}busy=false;banner();if(again){again=false;await sync()}else settle()};
 const banner=()=>{const a=acct(),m=a&&meta(a),b=$('cloud'),[t,l,f]=!a?[]:a.dead||net==='login'?['서버 로그인이 풀렸어요. 기록은 폰에 계속 저장돼요.','로그인',login]:net==='ask'?[pend&&(!pend.row||wiped(pend.row.data))?'이 폰의 기록을 이 계정에 저장할지 골라 주세요.':'폰과 서버의 기록이 달라요. 어느 쪽을 쓸지 골라 주세요.','고르기',choose]:unsent()&&m.at&&Date.now()-m.at>864e5?['하루 넘게 서버에 저장하지 못했어요. 기록은 폰에 있어요.','다시 시도',sync]:[];
 b.hidden=!t;if(t){b.children[0].textContent=t;b.children[1].textContent=l;b.children[1].onclick=f}$('s-cloud').hidden=!(SB&&KEY)||!!auth();$('s-restore').hidden=!!auth();const g=$('g-net');if(g)g.textContent=state()};
 const state=()=>{const a=acct();return a?a.email+'\n'+saved(a):'이 폰에만 저장 중이에요. 로그인하면 폰을 바꿔도 기록이 남아요.'};
@@ -302,21 +303,34 @@ show(`<h2>어느 기록을 쓸까요?</h2><p class="mut">폰과 서버에 서로
 $('h-l').onclick=pick(mine);
 $('h-s').onclick=pick(()=>{adopt(uid,row,1);toast('서버의 기록을 불러왔어요')})};
 /* 알림(웹 푸시): 뺀 지 정해 둔 시간이 지나면 서버가 한 번 보낸다. 서버는 저장된 기록을 보고 판단하므로 로그인해야 쓸 수 있다.
-   켜고 끄기와 시간은 기기마다 따로 정하고 aligner.v1.push에 둔다: { uid, on, min:분 }. 서버 쪽은 supabase/push.sql */
-const P='aligner.v1.push',WAITS=[...Array(30)].map((_,i)=>(i+1)*10),alarm=()=>{const v=ls(P),a=acct();return{on:!!(v&&a&&v.on&&v.uid===a.uid),min:WAITS.includes(v?.min)?v.min:60}};
+   켜고 끄기와 시간은 기기마다 따로 정하고 aligner.v1.push에 둔다: { uid, on, min:기본 시간(분), once:{ s:뺀 시각, m:이번에만 쓸 시간(분), 0이면 안 받음 }, srv:서버에 알린 시간, redo:다시 보내야 함 }. 서버 쪽은 supabase/push.sql */
+const P='aligner.v1.push',/* 1시간까지 5분, 2시간까지 10분, 5시간까지 30분 간격. 예전 간격으로 고른 값(예: 130분)도 목록에 넣어 그대로 쓴다 */waits=(...own)=>{const L=new Set(own);for(let m=10;m<=300;m+=m<60?5:m<120?10:30)L.add(m);return[...L].sort((a,b)=>a-b)},alarm=()=>{const v=ls(P),a=acct();return{on:!!(v&&a&&v.on&&v.uid===a.uid),min:v?.min>=10&&v.min<=300?v.min:60}};
+/* 지금 서버가 알고 있어야 할 시간. 이번에 고른 시간은 그 기록을 빼고 있는 동안만 쓰고, 끼면 기본 시간으로 돌아간다 */
+const want=(min=alarm().min)=>{const o=S&&open(),c=ls(P)?.once;return o&&c&&c.s===o.s?c.m:min};
 const canPush=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const rpc=async(name,body)=>{const go=t=>http('/rest/v1/rpc/aligner_push_'+name,'POST',body,t);let t=await token(),r=await go(t);if(r.s===401)r=await go(await token(t));if(r.s>=300||!r.j)throw r.s>=500?'off':'bad';return r.j};
 const bytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 /* 이 기기를 서버에 알린다. 아이폰이 연결을 바꾸거나 서버의 키가 바뀌었으면 새로 연결한다 */
 const enlist=async(reg,key,min)=>{const{uid}=auth()||{},k=bytes(key);let s=await reg.pushManager.getSubscription();const old=s?.options?.applicationServerKey;if(s&&old&&String(new Uint8Array(old))!==String(k)){await s.unsubscribe();s=null}
-s=s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=s.toJSON();if(auth()?.uid!==uid)throw'stop';await rpc('on',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_min:min});if(auth()?.uid!==uid)throw'stop';ls(P,{uid,on:1,min})};
+s=s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=s.toJSON();if(auth()?.uid!==uid)throw'stop';const w=want(min),v=ls(P),redo=v?.redo;
+/* 이미 알림을 보낸 뒤에 더 늦은 시간을 고르면, 서버의 줄을 지웠다 다시 넣어 한 번 더 오게 한다 */
+if(!w||redo)await rpc('off',{p_endpoint:j.endpoint});if(w)await rpc('on',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_min:w});
+if(auth()?.uid!==uid)throw'stop';const x={...ls(P),uid,on:1,min,srv:w};if(x.redo===redo)delete x.redo;ls(P,x)};
+/* 서버가 아는 시간이 다르면 맞춘다. 기록이 먼저 저장된 뒤에만 보내야, 막 낀 장치의 알림이 짧은 기본 시간 때문에 잘못 가지 않는다 */
+let settling=false,pkey=null;
+const settle=async()=>{const off=()=>{const a=alarm(),v=ls(P);return!a.on||!auth()||unsent()||!canPush()||Notification.permission!=='granted'||(want()===v.srv&&!v.redo)};if(settling||off())return;settling=true;try{const reg=await navigator.serviceWorker.ready;pkey=pkey||await rpc('key',{});for(let i=0;i<4&&!off();i++)await enlist(reg,pkey,alarm().min)}catch(e){}settling=false};
+/* 뺄 때마다 이번 알림 시간을 고른다. 고르지 않고 닫으면 기본 시간에 온다 */
+const askWait=()=>{const o=open(),a=alarm();if(!o||!a.on)return;const n=Date.now(),w=want(),at=m=>o.s+m*MIN,L=waits(a.min,w||a.min).filter(m=>at(m)>n);
+show(`<h2>언제 알려 드릴까요?</h2><p class="mut num">${hm(o.s)}에 뺐어요. ${w&&at(w)>n?`고르지 않으면 ${hm(at(w))}에 알려 드려요.`:w?'알림 시간이 지났어요. 더 늦은 시간을 고르면 한 번 더 알려 드려요.':'이번에는 알림을 받지 않기로 했어요.'}</p><div class="waits num">${L.map(m=>`<button data-m="${m}" aria-pressed="${m===w}">${dur(m*MIN)}<span>${hm(at(m))}</span></button>`).join('')}</div><button class="txt" data-m="0" style="width:100%;background:none;margin-top:6px">이번에는 알림 안 받기</button><div class="act" style="margin-top:4px"><button data-x style="flex:1">닫기</button></div>`);dlg.className='ask';
+dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=+b.dataset.m,v=ls(P);dlg.close();if(open()!==o)return;if(m&&at(m)<=Date.now())return toast('이미 지난 시간이에요. 다시 골라 주세요',1);
+ls(P,{...v,once:{s:o.s,m},...(m&&(!w||at(w)<=Date.now())?{redo:Date.now()}:{})});tick();toast(m?hm(at(m))+'에 알려 드릴게요':'이번에는 알리지 않을게요',1);sync()})};
 /* 끄면 폰의 연결부터 끊는다. 서버에 알리지 못해도 알림은 오지 않고, 서버는 다음에 보낼 때 지운다 */
-const quiet=async()=>{ls(P,{...ls(P),on:0});if(!canPush())return;const s=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(!s)return;const e=s.endpoint,told=auth()&&rpc('off',{p_endpoint:e}).catch(()=>{});await s.unsubscribe();await told};
+const quiet=async()=>{const{once,redo,srv,...v}=ls(P)||{};ls(P,{...v,on:0});if(!canPush())return;const s=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();if(!s)return;const e=s.endpoint,told=auth()&&rpc('off',{p_endpoint:e}).catch(()=>{});await s.unsubscribe();await told};
 /* 앱을 열 때마다 연결이 살아 있는지 보고 이어 준다 */
-const reenlist=async()=>{const a=alarm();if(!a.on||!auth()||!canPush()||Notification.permission!=='granted')return;try{await enlist(await navigator.serviceWorker.ready,await rpc('key',{}),a.min)}catch(e){}};
-const alarmRow=()=>row('장치 뺀 뒤 알림',sub('g-al',''),'<button id="g-ab" disabled>켜기</button>')+`<label class="set" id="g-aw" hidden><span>알림 시간</span><select id="g-am">${WAITS.map(m=>`<option value="${m}">${dur(m*MIN)}</option>`).join('')}</select></label>`;
+const reenlist=async()=>{const a=alarm();if(!a.on||!auth()||!canPush()||Notification.permission!=='granted')return;try{await enlist(await navigator.serviceWorker.ready,pkey=await rpc('key',{}),a.min)}catch(e){}};
+const alarmRow=()=>row('장치 뺀 뒤 알림',sub('g-al',''),'<button id="g-ab" disabled>켜기</button>')+`<label class="set" id="g-aw" hidden><span>기본 알림 시간</span><select id="g-am">${waits(alarm().min).map(m=>`<option value="${m}">${dur(m*MIN)}</option>`).join('')}</select></label>`;
 const alarmSet=()=>{const b=$('g-ab'),t=$('g-al'),w=$('g-aw'),m=$('g-am'),say=(x,off)=>{t.textContent=x;b.disabled=!!off};let key=null,reg=null;m.value=alarm().min;
-const draw=()=>{const a=alarm(),on=a.on&&canPush()&&Notification.permission==='granted';b.textContent=on?'끄기':'켜기';w.hidden=!on;say(`뺀 지 ${dur(a.min*MIN)}이 지나면 한 번 알려 줘요.`);return on};
+const draw=()=>{const a=alarm(),on=a.on&&canPush()&&Notification.permission==='granted';b.textContent=on?'끄기':'켜기';w.hidden=!on;say(`뺄 때마다 시간을 고를 수 있어요. 고르지 않으면 ${dur(a.min*MIN)} 뒤에 알려 줘요.`);return on};
 const fail=e=>say(e==='off'?'인터넷이 되면 다시 시도해 주세요.':'지금은 바꿀 수 없어요. 잠시 뒤 다시 시도해 주세요.');
 if(!auth())return say('로그인하면 켤 수 있어요.',1);
 if(!canPush())return say(/iPhone|iPad|iPod/.test(navigator.userAgent)?'홈 화면에 추가한 앱에서 켤 수 있어요.':'이 브라우저에서는 쓸 수 없어요.',1);
@@ -347,7 +361,7 @@ const nud=k=>`<div class="nudge">${[-10,-5,5,10].map(m=>`<button data-k="${k}" d
 const editOut=(o,base)=>{const n=Date.now(),isNew=!o,op=o&&o.e===null,s=o?o.s:base-15*MIN,e=o?(o.e??n):base;
 show(`<h2>${isNew?'빠뜨린 기록 추가':op?'빼고 있는 기록':'기록 수정'}</h2><label>뺀 시간<input type="datetime-local" id="e-s" value="${loc(s)}"></label>${nud('e-s')}<label>다시 낀 시간${op?' (아직 빼고 있으면 비워 두세요)':''}<input type="datetime-local" id="e-e" value="${op?'':loc(e)}"></label>${nud('e-e')}<p class="err" id="e-err" role="alert"></p><div class="act">${o?'<button id="e-del">삭제</button>':''}<button data-x>닫기</button><button class="pri" id="e-ok">저장</button></div>`);
 dlg.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.k);i.value=loc((i.value?pd(i.value):Date.now())+b.dataset.m*MIN)});
-$('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
+$('e-ok').onclick=()=>{const a=$('e-s').value,b=$('e-e').value,s2=o&&a===loc(o.s)?o.s:pd(a),e2=op&&!b?null:o&&o.e&&b===loc(o.e)?o.e:pd(b),er=check(s2,e2,o);if(er){$('e-err').textContent=er;return}dlg.close();const v=ls(P);if(o&&v?.once?.s===o.s)ls(P,{...v,once:{...v.once,s:s2}});change('저장했어요',()=>{o?(o.s=s2,o.e=e2):S.outs.push({s:s2,e:e2})})};
 if(o)$('e-del').onclick=()=>{dlg.close();change('삭제했어요',()=>S.outs.splice(S.outs.indexOf(o),1))}};
 const goDay=d=>{logDay=d;view='log';forget();render();scrollTo(0,0)};
 /* 앱을 쓰기 전 하루를 통째로 채우거나 고친다. 12시간이 넘게 뺀 기록과 지금 빼고 있는 기록은 여기서 다루지 않는다 */
@@ -443,17 +457,17 @@ $('s-go').onclick=()=>{const n=+$('s-n').value,t=$('s-total').value?+$('s-total'
 if(!er&&$('s-old').open){const v=$('s-w').value,d=$('s-first').value,w=$('s-w').validity.badInput?'낀 시간을 확인해 주세요.':v!==''&&s>=since?'오늘부터 낀 장치라면 어제까지 낀 시간은 비워 두세요.':hours(v,since-s);if(typeof w==='string')er=w;else{if(w!==undefined)first.w=w;if(d&&n===1)er='지금 1번 장치라면 1번을 시작한 날은 비워 두세요.';else if(d){L=fill(1,pd(d),first);if(typeof L==='string')er=L}}}
 if(er){$('s-err').textContent=er;return}
 hist=[];S={v:1,goal:g,cycle:c,total:t,mode:'dark',since,outs:[],trays:[...L,first]};view='today';save();render();scrollTo(0,0)};
-const flip=at=>{const o=open();o?change('꼈어요. '+dur(at-o.s)+' 뺐어요',()=>{o.e=at}):change('뺀 시간을 재고 있어요',()=>S.outs.push({s:at,e:null}));/* 누르고 바로 폰을 잠가도 알림이 맞게 오도록 기다리지 않고 보낸다 */if(net!=='ask')sync()};
+const flip=at=>{const was=open(),o=was;o?change('꼈어요. '+dur(at-o.s)+' 뺐어요',()=>{o.e=at}):change('뺀 시간을 재고 있어요',()=>S.outs.push({s:at,e:null}));/* 누르고 바로 폰을 잠가도 알림이 맞게 오도록 기다리지 않고 보낸다 */if(net!=='ask')sync();if(!was)askWait()};
 $('go').onclick=()=>flip(Date.now());document.querySelectorAll('[data-ago]').forEach(b=>b.onclick=()=>flip(Date.now()-b.dataset.ago*MIN));
-$('t-man').onclick=()=>editOut(open(),Date.now());$('t-undo').onclick=undo;$('toast').children[1].onclick=undo;$('t-set').onclick=settings;$('t-swap').onclick=swap;
+$('t-man').onclick=()=>editOut(open(),Date.now());$('t-undo').onclick=undo;$('toast').children[1].onclick=undo;$('t-set').onclick=settings;$('t-al').onclick=askWait;$('t-swap').onclick=swap;
 $('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='log')logDay=d0(Date.now());if(v==='week')wk=0;if(v!==view)forget();view=v;render();scrollTo(0,0)};
 $('v-log').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){logDay=add(logDay,+b.dataset.d);render()}else if(b.dataset.o)editOut(S.outs[b.dataset.o]);else if(b.id==='l-fill')fillDay(logDay);else if(b.id==='l-full')change(md(logDay)+'은 하루 종일 낀 날로 저장했어요',()=>mark(logDay,1));else editOut(null,logDay===d0(Date.now())?Date.now():logDay+12.5*HR)};
 $('v-week').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)wk+=+b.dataset.w;else{logDay=+b.dataset.go;view='log';forget()}render()};
 $('v-tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)return editTray(+b.dataset.t);const f={'y-less':()=>change('하루 앞당겼어요',()=>tray().x--),'y-more':()=>change('하루 늘렸어요',()=>tray().x++),'y-swap':swap,'y-edit':()=>editTray(),'y-set':newSet,'y-old':addOld}[b.id];f&&f()};
-addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else{forget();if(unsent())sync()}});
+addEventListener('storage',e=>{if(!e.key||e.key===K)forget();load();render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S)load();render();sync()}else{forget();if(dlg.classList.contains('ask'))dlg.close();if(unsent())sync()}});
 addEventListener('online',sync);dlg.addEventListener('close',()=>{if(net==='wait')sync()});$('s-cloud').onclick=login;
 /* 예전 버전이 폰에 저장해 둔 되돌리기 기록은 지운다 */
 try{localStorage.removeItem(H)}catch(e){}
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.dataset.app='';load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync().then(reenlist);setInterval(()=>{if(unsent()&&net!=='ask')sync()},6e4);
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.dataset.app='';load();render();if(!S)save();setInterval(tick,1000);fit();new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,attributes:true});invite();addEventListener('hashchange',invite);for(const e of['resize','focusin','focusout'])addEventListener(e,()=>setTimeout(fit));sync().then(reenlist);setInterval(()=>{if(net==='ask')return;if(unsent())sync();else settle()},6e4);
 }
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

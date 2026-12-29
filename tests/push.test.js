@@ -35,9 +35,9 @@ await p.fill('#s-n','7');await p.click('#s-go');return p};
 const login=async(p,e='me')=>{await p.click('#t-set');await p.click('#g-c2');await p.fill('#k-e',e+'@example.com');await p.fill('#k-p','pw');await p.click('#k-ok');await p.waitForSelector('dialog',{state:'hidden'})};
 const p=await phone('default');await p.click('#t-set');await p.says('로그인하면 켤 수 있어요');assert(await p.isDisabled('#g-ab'));await p.click('dialog [data-x]');await login(p);
 // 켜기: 기본은 1시간
-await p.click('#t-set');await p.says('1시간이 지나면');await p.ready();assert(await p.isHidden('#g-aw'));await p.screenshot({path:'shots/p1.png'});await p.click('#g-ab');await p.waitForSelector('#g-aw');assert.equal(await p.inputValue('#g-am'),'60');assert.deepEqual(srv.on.pop(),{p_endpoint:'https://web.push.apple.com/s1',p_p256dh:'Ps1',p_auth:'A',p_min:60});await p.locator('#g-aw').scrollIntoViewIfNeeded();await p.screenshot({path:'shots/p2.png'});
+await p.click('#t-set');await p.says('고르지 않으면 1시간 뒤');await p.ready();assert(await p.isHidden('#g-aw'));await p.screenshot({path:'shots/p1.png'});await p.click('#g-ab');await p.waitForSelector('#g-aw');assert.equal(await p.inputValue('#g-am'),'60');assert.deepEqual(srv.on.pop(),{p_endpoint:'https://web.push.apple.com/s1',p_p256dh:'Ps1',p_auth:'A',p_min:60});await p.locator('#g-aw').scrollIntoViewIfNeeded();await p.screenshot({path:'shots/p2.png'});
 // 시간 바꾸기: 서버에 못 닿으면 전 값으로 돌아간다
-await p.selectOption('#g-am','90');await p.says('1시간 30분이 지나면');assert.equal(srv.on.pop().p_min,90);srv.mode='off';await p.selectOption('#g-am','30');await p.says('인터넷이 되면');assert.equal(await p.inputValue('#g-am'),'90');assert.equal((await p.v()).min,90);srv.mode='ok';await p.click('dialog [data-x]');
+await p.selectOption('#g-am','90');await p.says('고르지 않으면 1시간 30분 뒤');assert.equal(srv.on.pop().p_min,90);srv.mode='off';await p.selectOption('#g-am','30');await p.says('인터넷이 되면');assert.equal(await p.inputValue('#g-am'),'90');assert.equal((await p.v()).min,90);srv.mode='ok';await p.click('dialog [data-x]');
 // 빼기를 누르면 기다리지 않고 바로 저장한다
 {const n=srv.recs,t=Date.now();await p.click('#go');while(srv.recs===n&&Date.now()-t<700)await wait(10);assert(srv.recs>n,'바로 저장하지 않음')}
 // 다시 열면 이어지고, 연결이 끊겼거나 서버 키가 바뀌었으면 새로 연결한다
@@ -48,6 +48,27 @@ await p.click('#t-set');await p.click('#g-ab');await p.waitForSelector('#g-aw',{
 // 로그아웃하면 이 폰에는 더 오지 않는다. 다른 계정으로 로그인해도 꺼진 채다
 await p.click('#g-c2');for(let i=0;i<100&&await p.evaluate(()=>localStorage.t_sub);i++)await wait(20);assert.equal(await p.evaluate(()=>localStorage.t_sub),undefined);assert.equal((await p.v()).on,0);
 srv.row=null;srv.on=[];await p.evaluate(()=>localStorage.removeItem('aligner.v1.sync'));await login(p,'you');await p.click('#t-set');await p.ready();assert.equal(await p.textContent('#g-ab'),'켜기');assert.equal(srv.on.length,0);
+// 뺄 때마다 시간 고르기: 기록이 먼저 저장되고, 고른 시간은 이번에만 쓰고, 끼면 기본 시간으로 돌아간다
+{srv.row=null;srv.on=[];srv.off=[];const q=await phone('default'),mins=()=>srv.on.map(x=>x.p_min),till=async(f,m)=>{for(let i=0;i<150&&!await f();i++)await wait(20);assert(await f(),m+' '+JSON.stringify([mins(),srv.off.length]))},idle=async(n,m)=>{await wait(300);assert.equal(srv.on.length,n,m)};
+await login(q);await q.click('#go');await wait(100);assert(await q.isHidden('dialog'));assert(await q.isHidden('#t-al'));await q.click('#go');
+await q.click('#t-set');await q.ready();await q.click('#g-ab');await q.waitForSelector('#g-aw');await q.click('dialog [data-x]');srv.on=[];
+// 고르지 않고 닫으면 기본 시간 그대로라 따로 보내지 않는다
+await q.click('#go');await q.waitForSelector('.waits');assert.match(await q.textContent('dialog'),/고르지 않으면/);assert.equal(await q.textContent('[aria-pressed=true]').then(t=>t.slice(0,3)),'1시간');assert.deepEqual(await q.$$eval('.waits [data-m]',e=>e.map(x=>+x.dataset.m)),[10,15,20,25,30,35,40,45,50,55,60,70,80,90,100,110,120,150,180,210,240,270,300]);await q.screenshot({path:'shots/p3.png'});await q.click('dialog [data-x]');assert.match(await q.textContent('#t-al'),/^\d\d:\d\d 알림$/);await idle(0);await q.waitForFunction(()=>document.querySelector('#toast').hidden,null,{timeout:9000});await q.screenshot({path:'shots/p4.png'});
+await q.click('#go');assert(await q.isHidden('dialog'));assert(await q.isHidden('#t-al'));await idle(0);
+// 30분을 고르면 이번만 30분
+await q.click('#go');await q.click('[data-m="30"]');await till(()=>mins().join()==='30','30분');assert.equal((await q.v()).min,60);await q.click('#go');await till(()=>mins().join()==='30,60','기본으로');assert(srv.row.data.outs.every(o=>o.e));assert.equal(srv.off.length,0);
+// 안 받기를 골랐다가 다시 고를 수 있고, 다음에 빼면 다시 기본 시간이다
+await q.click('#go');await q.click('[data-m="0"]');await till(()=>srv.off.length===1,'안 받기');assert.equal(await q.textContent('#t-al'),'알림 없음');await q.click('#t-al');assert.equal(await q.locator('[aria-pressed=true]').count(),0);await q.click('[data-m="90"]');await till(()=>mins().at(-1)===90,'다시');await q.click('#go');await till(()=>mins().at(-1)===60,'기본으로');
+// 인터넷이 없을 때 고르면 돌아왔을 때 보낸다
+await q.click('#go');await q.waitForSelector('.waits');srv.mode='off';let n=srv.on.length;await q.click('[data-m="20"]');await idle(n);srv.mode='ok';await q.evaluate(()=>dispatchEvent(new Event('online')));await till(()=>mins().at(-1)===20,'나중에');
+// 알림이 지난 뒤에 더 늦은 시간을 고르면 지웠다 다시 넣어 한 번 더 온다. 지난 시간은 보이지 않는다
+await q.evaluate(()=>{const k='aligner.v1',o=JSON.parse(localStorage[k]),x=o.outs.at(-1),v=JSON.parse(localStorage[k+'.push']);x.s-=25*6e4;v.once.s=x.s;o.outs=[x];localStorage[k]=JSON.stringify(o);localStorage[k+'.push']=JSON.stringify(v)});await q.reload();await wait(300);n=srv.off.length;await q.click('#t-al');assert.match(await q.textContent('dialog'),/한 번 더/);assert.equal(await q.locator('[data-m="20"]').count(),0);await q.click('[data-m="40"]');await till(()=>srv.off.length===n+1&&mins().at(-1)===40,'한 번 더');await wait(200);assert.equal((await q.v()).redo,undefined);
+// 뺀 시각을 고쳐도 고른 시간이 남는다
+await q.click('#t-man');await q.click('[data-k="e-s"][data-m="-5"]');await q.click('#e-ok');await wait(300);assert.equal(mins().at(-1),40);assert.equal((await q.v()).once.s,(await q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).s)));
+// 예전 간격으로 골라 둔 기본 시간(130분)은 그대로 남는다
+await q.evaluate(()=>{const k='aligner.v1.push',v=JSON.parse(localStorage[k]);v.min=130;localStorage[k]=JSON.stringify(v)});await q.click('#t-set');assert.equal(await q.inputValue('#g-am'),'130');await q.click('dialog [data-x]');
+// 창을 연 채 앱을 내리면 닫힌다
+await q.click('#t-al');await q.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true});document.dispatchEvent(new Event('visibilitychange'))});assert(await q.isHidden('dialog'));await q.context().close()}
 // 막혀 있거나, 서버 준비 전이거나, 쓸 수 없는 브라우저
 for(const[perm,no,mode,t]of[['denied',0,'ok','설정 > 알림'],['default',0,'none','지금은 바꿀 수 없어요'],['default',1,'ok','홈 화면에 추가한 앱']]){srv.row=null;srv.mode=mode;const q=await phone(perm,no);await login(q);await q.click('#t-set');await q.says(t);assert(await q.isDisabled('#g-ab'));await q.context().close()}
 {srv.row=null;srv.mode='ok';const q=await phone('default');await q.evaluate(()=>localStorage.t_ans='denied');await login(q);await q.click('#t-set');await q.ready();await q.click('#g-ab');await q.says('설정 > 알림');assert.equal(await q.v(),null)}
