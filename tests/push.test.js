@@ -64,17 +64,17 @@ await q.click('#go');await q.waitForSelector('.waits');srv.mode='off';let n=srv.
 // 알림이 지난 뒤에 더 늦은 시간을 고르면 지웠다 다시 넣어 한 번 더 온다. 지난 시간은 보이지 않는다
 await q.evaluate(()=>{const k='aligner.v1',o=JSON.parse(localStorage[k]),x=o.outs.at(-1),v=JSON.parse(localStorage[k+'.push']);x.s-=25*6e4;v.once.s=x.s;o.outs=[x];localStorage[k]=JSON.stringify(o);localStorage[k+'.push']=JSON.stringify(v)});await q.reload();await wait(300);n=srv.off.length;await q.click('#t-al');assert.match(await q.textContent('dialog'),/한 번 더/);assert.equal(await q.locator('[data-m="20"]').count(),0);await q.click('[data-m="40"]');await q.click('#a-ok');await till(()=>srv.off.length===n+1&&mins().at(-1)===40,'한 번 더');await wait(200);assert.equal((await q.v()).redo,undefined);
 // 뺀 시각을 고쳐도 고른 시간이 남는다
-await q.click('#t-man');await q.click('[data-k="e-s"][data-m="-5"]');await q.click('#e-ok');await wait(300);assert.equal(mins().at(-1),40);assert.equal((await q.v()).once.s,(await q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).s)));
+await q.click('#t-man');await q.click('#a-both');await q.click('[data-k="e-s"][data-m="-5"]');await q.click('#e-ok');await wait(300);assert.equal(mins().at(-1),40);assert.equal((await q.v()).once.s,(await q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).s)));
 // 시각으로 정하기: 정한 시각에 맞는 분을 보내고, 뺀 시각을 고쳐도 알림 시각은 그대로다. 너무 이르거나 늦은 시각은 받지 않는다
 {const hm=t=>new Date(t+9*36e5).toISOString().slice(11,16),o=()=>q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).s),t=Math.floor(Date.now()/6e4)*6e4+100*6e4;await q.click('#t-al');
 for(const far of[Date.now()-5*6e4,Date.now()+13*36e5]){await q.fill('#a-t',hm(far));assert.match(await q.textContent('#a-err'),/사이로 정해/);assert(await q.isDisabled('#a-ok'))}
 await q.fill('#a-t',hm(t));assert.equal(await q.textContent('#a-ok'),hm(t)+'에 알림 받기');await q.click('#a-ok');await till(async()=>mins().at(-1)===Math.floor((t-await o())/6e4),'시각');assert.equal(await q.textContent('#t-al'),hm(t)+' 알림');
 await q.click('#t-al');assert.equal(await q.inputValue('#a-t'),hm(t));assert.equal(await q.locator('[aria-pressed=true]').count(),0);await q.locator('.waits [data-m]:visible').first().click();await q.keyboard.press('Escape');assert.equal(await q.textContent('#t-al'),hm(t)+' 알림');
-await q.click('#t-man');await q.click('[data-k="e-s"][data-m="-5"]');await q.click('#e-ok');await till(async()=>mins().at(-1)===Math.floor((t-await o())/6e4),'고친 뒤');assert.equal(await q.textContent('#t-al'),hm(t)+' 알림')}
+await q.click('#t-man');await q.click('#a-both');await q.click('[data-k="e-s"][data-m="-5"]');await q.click('#e-ok');await till(async()=>mins().at(-1)===Math.floor((t-await o())/6e4),'고친 뒤');assert.equal(await q.textContent('#t-al'),hm(t)+' 알림')}
 // 예전 간격으로 골라 둔 기본 시간(130분)은 그대로 남는다
 await q.evaluate(()=>{const k='aligner.v1.push',v=JSON.parse(localStorage[k]);v.min=130;localStorage[k]=JSON.stringify(v)});await q.click('#t-set');assert.equal(await q.inputValue('#g-am'),'130');await q.click('dialog [data-x]');
-// 뺄 때도 낄 때도 5분과 10분 전 버튼이다. 5분 전에 꼈다고 누르면 그 시각으로 저장된다
-{const ago=()=>q.$$eval('[data-ago]',e=>e.map(x=>x.textContent)),last=()=>q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).e);assert.deepEqual(await ago(),['5분 전에꼈어요','10분 전에꼈어요']);await q.click('[data-ago="5"]');assert(Math.abs(Date.now()-5*6e4-await last())<5e3);assert.deepEqual(await ago(),['5분 전에뺐어요','10분 전에뺐어요']);await q.click('#t-undo');assert.equal(await last(),null)}
+// 뺄 때도 낄 때도 2분과 5분 전 버튼이다. 5분 전에 꼈다고 누르면 그 시각으로 저장된다
+{const ago=()=>q.$$eval('[data-ago]',e=>e.map(x=>x.textContent)),last=()=>q.evaluate(()=>JSON.parse(localStorage['aligner.v1']).outs.at(-1).e);assert.deepEqual(await ago(),['2분 전에꼈어요','5분 전에꼈어요']);await q.click('[data-ago="5"]');assert(Math.abs(Date.now()-5*6e4-await last())<5e3);assert.deepEqual(await ago(),['2분 전에뺐어요','5분 전에뺐어요']);await q.click('#t-undo');assert.equal(await last(),null)}
 // 창을 연 채 앱을 내리면 닫힌다
 await q.click('#t-al');await q.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true});document.dispatchEvent(new Event('visibilitychange'))});assert(await q.isHidden('dialog'));await q.context().close()}
 // 막혀 있거나, 서버 준비 전이거나, 쓸 수 없는 브라우저
